@@ -203,9 +203,9 @@ Open http://127.0.0.1:8000.
 ### Default accounts (from the seeder)
 | Role   | Email                    | Password   |
 | ------ | ------------------------ | ---------- |
-| Admin  | admin@unoclinic.test     | `password` |
-| Staff  | staff@unoclinic.test     | `password` |
-| Client | client@unoclinic.test    | `password` |
+| Admin  | admin@unoclinic.test     | `password123` |
+| Staff  | staff@unoclinic.test     | `password123` |
+| Client | client@unoclinic.test    | `password123` |
 
 On login, users are forwarded to:
 - `/admin/dashboard`  (admins)
