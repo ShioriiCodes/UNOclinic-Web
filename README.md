@@ -105,7 +105,7 @@ unoclinic/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/unoclinic.git
+git clone https://github.com/ShioriiCodes/UNOclinic-Web.git
 cd unoclinic
 ```
 
