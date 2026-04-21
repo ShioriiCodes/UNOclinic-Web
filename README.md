@@ -104,9 +104,14 @@ routes/
 ### `client_profiles`
 | id | user_id (FK -> users, cascade) | student_id (nullable) | course_or_position | contact_number | address | timestamps |
 
+### `patients`
+| id | user_id (FK -> users, unique, nullable) | patient_type (student/faculty/personnel) | first_name | middle_name | last_name | suffix | sex | birth_date | civil_status | contact_number | email | address | department_or_course | student_or_employee_id (unique, nullable) | emergency_contact_name | emergency_contact_number | blood_type | allergies | medical_history | profile_photo | created_by | updated_by | timestamps |
+
 Relationships:
 - `User belongsTo Role`
 - `User hasOne ClientProfile`
+- `User hasOne Patient` (a client user is linked to at most one patient record)
+- `Patient belongsTo User` (nullable), plus `creator` / `updater` audit relations
 - `Role hasMany User`
 - `ClientProfile belongsTo User`
 
@@ -182,35 +187,93 @@ Make sure:
 
 ## 6. Install and run
 
+### 6.1 Database setup (XAMPP, local dev)
+
 ```bash
-# 1. Copy env and set your DB credentials
-cp .env.example .env       # or keep the existing .env
-php artisan key:generate   # if APP_KEY is empty
+# 1. Start Apache AND MySQL in the XAMPP Control Panel.
 
-# 2. Create the database
-#    In phpMyAdmin (http://localhost/phpmyadmin) or mysql CLI:
-#    CREATE DATABASE unoclinic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+# 2. Create the `unoclinic` database.
+#    Option A - phpMyAdmin (http://localhost/phpmyadmin):
+#      Click "New" in the left sidebar, type "unoclinic",
+#      pick "utf8mb4_unicode_ci", click Create.
+#    Option B - SQL:
+#      CREATE DATABASE unoclinic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-# 3. Run migrations + seeders
+# 3. Configure .env (these are the defaults for XAMPP).
+#    Only edit if your MySQL runs on a non-standard port.
+#      APP_URL=http://127.0.0.1:8000
+#      DB_CONNECTION=mysql
+#      DB_HOST=127.0.0.1
+#      DB_PORT=3306
+#      DB_DATABASE=unoclinic
+#      DB_USERNAME=root
+#      DB_PASSWORD=
+
+# 4. Install PHP dependencies + app key (first-time only).
+composer install
+php artisan key:generate      # skip if APP_KEY is already set
+
+# 5. Force Laravel to pick up .env changes.
+php artisan config:clear
+php artisan cache:clear
+
+# 6. Run migrations and demo seed data.
 php artisan migrate --seed
 
-# 4. Start the dev server
+# 7. Start the dev server.
 php artisan serve
 ```
 
 Open http://127.0.0.1:8000.
 
-### Default accounts (from the seeder)
-| Role   | Email                    | Password   |
-| ------ | ------------------------ | ---------- |
-| Admin  | admin@unoclinic.test     | `password` |
-| Staff  | staff@unoclinic.test     | `password` |
-| Client | client@unoclinic.test    | `password` |
+### 6.2 Default accounts (from the seeder)
+| Role   | Email                    | Password      |
+| ------ | ------------------------ | ------------- |
+| Admin  | admin@unoclinic.test     | `password123` |
+| Staff  | staff@unoclinic.test     | `password123` |
+| Client | client@unoclinic.test    | `password123` |
 
 On login, users are forwarded to:
 - `/admin/dashboard`  (admins)
 - `/staff/dashboard`  (staff)
-- `/client/dashboard` (clients)
+- `/client/dashboard` (clients) — has a linked demo patient record at `/client/my-record`
+
+### 6.3 Verifying the database connection
+
+```bash
+# This lists every migration and its Ran/Pending status.
+# Running it successfully is proof that the DB connection works.
+php artisan migrate:status
+```
+
+> **Note on `php artisan db:show`:** XAMPP ships MariaDB (currently 10.4.x),
+> not the real MySQL server. `db:show` tries to read `performance_schema.session_status`,
+> which MariaDB does not expose, and errors out. This is a **cosmetic diagnostic
+> bug only** — it does not mean the connection is broken. Use `migrate:status`
+> (above) or Tinker (`php artisan tinker` → `DB::selectOne('select version() as v')`)
+> to confirm. The app itself uses standard SQL that works on MariaDB and MySQL
+> identically.
+
+### 6.4 `config:clear` vs `config:cache`
+
+| Command                       | When to use it |
+|-------------------------------|----------------|
+| `php artisan config:clear`    | After editing `.env` in **development**. Drops any cached config so new values are read live. |
+| `php artisan cache:clear`     | After changing seeded data, switching DB, or when debugging stale state. |
+| `php artisan config:cache`    | On **production / shared hosting** only, after you've uploaded the final `.env`. Compiles one fast file. Re-run after any later `.env` change. |
+
+### 6.5 Troubleshooting (XAMPP-specific)
+
+| Symptom | What to check |
+|--------|----------------|
+| `SQLSTATE[HY000] [2002] No connection could be made` | The MySQL service is **not running** in the XAMPP Control Panel. Start it. |
+| `could not find driver` | `pdo_mysql` is not enabled in `C:\xampp\php\php.ini`. Uncomment `extension=pdo_mysql` and restart Apache. |
+| `Access denied for user 'root'@'localhost'` | XAMPP default is empty password. Set `DB_PASSWORD=` (blank) in `.env`. If you changed the root password in phpMyAdmin, put that value here. |
+| `Unknown database 'unoclinic'` | Database not created yet — see step 2 above. |
+| Port 3306 is already in use | Another service (MySQL Server, WSL, Docker) is grabbing it. Either stop that service, or change XAMPP's MySQL port to e.g. `3307` and set `DB_PORT=3307` in `.env`. |
+| `.env` edits not taking effect | Old config is cached. Run `php artisan config:clear`. |
+| `Base table or view not found` on `db:show` | Harmless — see note in §6.3. |
+| `Table 'migrations' doesn't exist in engine` (rare) | Orphaned InnoDB metadata. Stop MariaDB, delete `C:\xampp\mysql\data\unoclinic\` manually, restart, recreate the DB, `php artisan migrate --seed`. |
 
 ---
 

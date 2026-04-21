@@ -1,9 +1,11 @@
 @extends('layouts.uno')
-@section('title', 'Patients')
+@section('title', 'Patient Records')
+@section('eyebrow', 'Staff')
+
 @section('content')
-    @include('partials.module-placeholder', [
-        'heading'     => 'Patients',
-        'description' => 'Manage Patients.',
-        'actions'     => [['label' => '+ New Patient', 'href' => route('staff.patients.create'), 'style' => 'primary']],
+    @include('patients._page_index', [
+        'area'      => 'staff',
+        'canDelete' => false,
+        'canCreate' => true,
     ])
 @endsection

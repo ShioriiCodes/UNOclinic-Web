@@ -11,5 +11,5 @@
         @error('password', 'userDeletion') <div class="form-error">{{ $message }}</div> @enderror
     </div>
 
-    <button class="btn btn-danger" type="submit">Delete account</button>
+    {{-- <button class="btn btn-danger" type="submit">Delete account</button> --}}
 </form>

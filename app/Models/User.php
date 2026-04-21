@@ -20,7 +20,12 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        'status',
     ];
+
+    public const STATUS_ACTIVE    = 'active';
+    public const STATUS_SUSPENDED = 'suspended';
+    public const STATUS_ARCHIVED  = 'archived';
 
     protected $hidden = [
         'password',
@@ -43,6 +48,11 @@ class User extends Authenticatable
     public function clientProfile(): HasOne
     {
         return $this->hasOne(ClientProfile::class);
+    }
+
+    public function patient(): HasOne
+    {
+        return $this->hasOne(Patient::class);
     }
 
     public function hasRole(string $name): bool

@@ -57,5 +57,9 @@ class DatabaseSeeder extends Seeder
                 'address'            => 'Sample Address',
             ]
         );
+
+        // Patients (demo data) - runs AFTER users so it can link
+        // the default client account to a patient record.
+        $this->call(PatientSeeder::class);
     }
 }

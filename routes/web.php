@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\Client\ClientPatientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PatientController;
@@ -68,9 +69,14 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
 
-        Route::get('/patients',          [PatientController::class, 'index'])->name('patients.index');
-        Route::get('/patients/create',   [PatientController::class, 'create'])->name('patients.create');
-        Route::get('/patients/{id}',     [PatientController::class, 'show'])->name('patients.show');
+        // Patient Records (full CRUD for admin)
+        Route::get('/patients',                 [PatientController::class, 'index'])->name('patients.index');
+        Route::get('/patients/create',          [PatientController::class, 'create'])->name('patients.create');
+        Route::post('/patients',                [PatientController::class, 'store'])->name('patients.store');
+        Route::get('/patients/{patient}',       [PatientController::class, 'show'])->name('patients.show');
+        Route::get('/patients/{patient}/edit',  [PatientController::class, 'edit'])->name('patients.edit');
+        Route::match(['put', 'patch'], '/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+        Route::delete('/patients/{patient}',    [PatientController::class, 'destroy'])->name('patients.destroy');
 
         Route::get('/visits',            [VisitController::class, 'index'])->name('visits.index');
         Route::get('/visits/create',     [VisitController::class, 'create'])->name('visits.create');
@@ -100,9 +106,13 @@ Route::middleware(['auth', 'staff'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
 
-        Route::get('/patients',          [PatientController::class, 'index'])->name('patients.index');
-        Route::get('/patients/create',   [PatientController::class, 'create'])->name('patients.create');
-        Route::get('/patients/{id}',     [PatientController::class, 'show'])->name('patients.show');
+        // Patient Records (staff: view, add, update - no destroy)
+        Route::get('/patients',                 [PatientController::class, 'index'])->name('patients.index');
+        Route::get('/patients/create',          [PatientController::class, 'create'])->name('patients.create');
+        Route::post('/patients',                [PatientController::class, 'store'])->name('patients.store');
+        Route::get('/patients/{patient}',       [PatientController::class, 'show'])->name('patients.show');
+        Route::get('/patients/{patient}/edit',  [PatientController::class, 'edit'])->name('patients.edit');
+        Route::match(['put', 'patch'], '/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
 
         Route::get('/visits',            [VisitController::class, 'index'])->name('visits.index');
         Route::get('/visits/create',     [VisitController::class, 'create'])->name('visits.create');
@@ -131,6 +141,9 @@ Route::middleware(['auth', 'client'])
     ->name('client.')
     ->group(function () {
         Route::get('/dashboard',  [DashboardController::class, 'client'])->name('dashboard');
+
+        // Client can only see their own patient record (singular resource).
+        Route::get('/my-record', [ClientPatientController::class, 'show'])->name('my-record');
 
         Route::get('/visits',            [VisitController::class, 'index'])->name('visits.index');
         Route::get('/visits/{id}',       [VisitController::class, 'show'])->name('visits.show');

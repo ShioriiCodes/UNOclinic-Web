@@ -11,7 +11,7 @@ class Role extends Model
     public const STAFF = 'staff';
     public const CLIENT = 'client';
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'description'];
 
     public function users(): HasMany
     {
