@@ -14,205 +14,98 @@ The system replaces manual record-keeping with a **centralized digital platform*
 
 ## 🎯 Objectives
 
-* Digitize and centralize patient health records
-* Streamline clinic visit documentation
-* Improve health certificate processing and authorization
-* Track referrals and follow-ups efficiently
-* Manage medical inventory with expiration monitoring
-* Provide clients access to their records and service requests
+- Digitize and centralize patient health records  
+- Streamline clinic visit documentation  
+- Improve health certificate processing and authorization  
+- Track referrals and follow-ups efficiently  
+- Manage medical inventory with expiration monitoring  
+- Provide clients access to their records and service requests  
 
 ---
 
 ## 👥 User Roles
 
 ### 🔐 Administrator
-
-* Full system control
-* Manage users (Admin, Staff, Clients)
-* Approve and release health certificates
-* Monitor clinic operations, reports, and inventory
+- Full system control  
+- Manage users (Admin, Staff, Clients)  
+- Approve and release health certificates  
+- Monitor clinic operations, reports, and inventory  
 
 ### 🩺 Clinic Staff
-
-* Manage patient records and visits
-* Assist in certificate processing and referrals
-* Monitor inventory and clinic activities
+- Manage patient records and visits  
+- Assist in certificate processing and referrals  
+- Monitor inventory and clinic activities  
 
 ### 🎓 Clients (Students, Faculty, Personnel)
-
-* Access personal health records
-* Request health certificates
-* View visit history and referral status
-* ⚠️ Cannot download certificates without admin approval
+- Access personal health records  
+- Request health certificates and services  
+- View visit history and referral status  
+- ⚠️ Cannot download certificates without admin approval  
 
 ---
 
-## ⚙️ System Features
+## ⚙️ Core Features
 
-* Patient Profiling & Health Records
-* Clinic Visits Management
-* Health Certificate Processing (with approval workflow)
-* Referral Tracking System
-* Inventory Management (with expiration monitoring)
-* Role-Based Access Control
-* Dashboard Analytics (Admin, Staff, Client views)
+- Patient Profiling & Health Records  
+- Clinic Visits Management  
+- Health Certificate Processing (Approval Workflow)  
+- Referral Tracking System  
+- Service Request System (Client → Admin flow)  
+- Inventory Management (Batch + Expiration Monitoring)  
+- Role-Based Access Control  
+- Dashboard Analytics (Admin, Staff, Client views)  
+
+---
+
+## 🔐 Authentication & Security
+
+- Laravel Authentication System  
+- Role-based access (Admin, Staff, Client)  
+- Secure password hashing  
+- Token-based password reset  
+- Controlled document access (certificate download restriction)  
+
+---
+
+## 🔑 Forgot Password (Brevo SMTP)
+
+UNOclinic uses **Laravel’s built-in password reset system** integrated with **Brevo SMTP** for real email delivery.
+
+### 🔁 Reset Flow
+
+1. User clicks **Forgot Password**  
+2. Enters registered email  
+3. Receives secure reset link via email  
+4. Opens link and sets new password  
+
+### 📧 Email Configuration
+
+- Provider: **Brevo SMTP**
+- Server: `smtp-relay.brevo.com`
+- Port: `587`
+- Encryption: `TLS`
 
 ---
 
 ## 🛠️ Technology Stack
 
-* **Framework:** Laravel (PHP)
-* **Database:** MySQL
-* **Frontend:** Blade (HTML, CSS, JavaScript)
-* **Architecture:** Client-Server
-* **Hosting (Planned):** InfinityFree
-* **Domain (Planned):** Namecheap
+| Layer        | Technology              |
+|-------------|------------------------|
+| Backend     | Laravel (PHP)          |
+| Database    | MySQL                  |
+| Frontend    | Blade (HTML, CSS, JS)  |
+| Email       | Brevo SMTP             |
+| Architecture| Client-Server          |
 
 ---
 
 ## 🎨 UI Design
 
-* **Primary Color:** Orange `#F97316`
-* **Accent Color:** Blue `#0F4C81`
-* Clean, modern, and responsive dashboard design
-* Optimized for desktop, tablet, and mobile devices
+- **Primary Color:** Orange `#F97316`  
+- **Accent Color:** Blue `#0F4C81`  
+- Clean, modern, and responsive dashboard  
+- Optimized for desktop, tablet, and mobile  
 
 ---
 
 ## 📁 Project Structure
-
-```
-unoclinic/
-├── app/
-├── database/
-├── public/
-│   └── css/
-├── resources/
-│   └── views/
-│       ├── layouts/
-│       ├── admin/
-│       ├── staff/
-│       └── client/
-├── routes/
-├── .env
-└── README.md
-```
-
----
-
-## 🚀 Installation Guide
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/ShioriiCodes/UNOclinic-Web.git
-cd unoclinic
-```
-
-### 2. Install Dependencies
-
-```bash
-composer install
-npm install && npm run build
-```
-
-### 3. Configure Environment
-
-Copy `.env.example` to `.env` and update:
-
-```env
-DB_DATABASE=unoclinic
-DB_USERNAME=root
-DB_PASSWORD=
-DB_PORT=3306
-```
-
-### 4. Generate Key
-
-```bash
-php artisan key:generate
-```
-
-### 5. Run Migrations
-
-```bash
-php artisan migrate
-```
-
-### 6. Start Server
-
-```bash
-php artisan serve
-```
-
-Visit:
-
-```
-http://127.0.0.1:8000
-```
-
----
-
-## 🔒 Security & Access Control
-
-* Role-based authentication (Admin, Staff, Client)
-* Clients can only access their own data
-* Health certificates require admin approval before release
-* Secure data handling using Laravel authentication system
-
----
-
-## 📊 System Architecture
-
-* Web-based system using **Client-Server Architecture**
-* Centralized database for real-time data management
-* Role-based dashboards for different user types
-
----
-
-## 📱 Responsiveness
-
-UNOclinic is designed to be fully responsive and accessible on:
-
-* Desktop
-* Laptop
-* Tablet
-* Mobile devices
-
----
-
-## ⚠️ Limitations
-
-* System is limited to PSU Quezon Campus users only
-* Requires internet connection
-* No integration with external hospital systems
-* Mobile app version not included in this release
-
----
-
-## 📜 License
-
-This project is developed for academic purposes as a **Capstone Project**.
-
----
-
-## 👨‍💻 Developers
-
-* **Your Name / Team Name**
-* Bachelor of Science in Information Technology
-* Palawan State University – Quezon Campus
-
----
-
-## 📬 Contact
-
-For inquiries or suggestions, please contact:
-📧 [your-email@example.com](mailto:your-email@example.com)
-
----
-
-## ⭐ Notes
-
-This system is continuously being improved for academic and potential real-world deployment.
-
----
