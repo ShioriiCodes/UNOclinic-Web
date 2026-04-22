@@ -37,9 +37,17 @@ class PasswordResetLinkController extends Controller
             $request->only('email')
         );
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        /*
+         * Security: keep the response generic so unauthenticated users cannot
+         * enumerate valid accounts (admin/staff/client) via forgot-password.
+         */
+        if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
+            return back()->with('status', 'If an account with that email exists, a password reset link has been sent.');
+        }
+
+        return back()->withInput($request->only('email'))
+            ->withErrors([
+                'email' => 'Unable to process the reset request right now. Please try again shortly.',
+            ]);
     }
 }

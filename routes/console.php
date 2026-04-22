@@ -3,10 +3,43 @@
 use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/**
+ * Temporary SMTP connectivity verifier.
+ *
+ * Sends a plain text test email through the currently configured Laravel
+ * mailer (intended for Brevo SMTP verification in local/staging).
+ * Remove when no longer needed.
+ */
+Artisan::command('mail:test {email : Recipient email address}', function () {
+    $to = (string) $this->argument('email');
+
+    if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $this->error('Invalid email format.');
+        return 1;
+    }
+
+    try {
+        Mail::raw(
+            "UNOclinic SMTP test successful.\n\nSent at: " . now()->toDateTimeString(),
+            function ($message) use ($to) {
+                $message->to($to)
+                    ->subject('UNOclinic SMTP Test');
+            }
+        );
+
+        $this->info("SMTP test mail dispatched to {$to}.");
+        return 0;
+    } catch (\Throwable $e) {
+        $this->error('SMTP test failed: ' . $e->getMessage());
+        return 1;
+    }
+})->purpose('Temporary SMTP test email command');
 
 /**
  * Cleanup helper for demo/test users created during smoke checks.

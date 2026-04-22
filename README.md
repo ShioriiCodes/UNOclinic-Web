@@ -303,6 +303,36 @@ php artisan migrate:status
 
 ---
 
+## 7.1 Password reset via Brevo SMTP
+
+UNOclinic uses Laravel's built-in forgot/reset password flow for **all roles**
+(admin, staff, client) through the same auth routes and `users` table.
+
+Configure SMTP in `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_USERNAME=YOUR_BREVO_SMTP_LOGIN
+MAIL_PASSWORD=YOUR_BREVO_SMTP_PASSWORD
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=YOUR_VERIFIED_BREVO_SENDER_EMAIL
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+After editing `.env`, run:
+
+```bash
+php artisan config:clear
+php artisan cache:clear
+php artisan optimize:clear
+```
+
+For full setup + testing steps, see `docs/PASSWORD_RESET_BREVO.md`.
+
+---
+
 ## 8. Next steps (left as feature work)
 
 - Implement real Patient / Visit / Certificate / Referral / Inventory models
