@@ -15,7 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin'  => \App\Http\Middleware\AdminMiddleware::class,
             'staff'  => \App\Http\Middleware\StaffMiddleware::class,
             'client' => \App\Http\Middleware\ClientMiddleware::class,
+            'active' => \App\Http\Middleware\EnsureActiveUser::class,
         ]);
+
+        // Terminate sessions whose owners were suspended/archived while
+        // signed in. Runs right after Laravel's `auth` has resolved the user.
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureActiveUser::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

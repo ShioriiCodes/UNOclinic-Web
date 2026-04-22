@@ -37,6 +37,7 @@
             <div class="detail-row"><dt>Suffix</dt><dd>{{ $patient->suffix ?: '—' }}</dd></div>
             <div class="detail-row"><dt>Sex</dt><dd>{{ ucfirst($patient->sex) }}</dd></div>
             <div class="detail-row"><dt>Birth date</dt><dd>{{ $patient->birth_date?->format('F j, Y') ?? '—' }}</dd></div>
+            <div class="detail-row"><dt>Place of birth</dt><dd>{{ $patient->place_of_birth ?: '—' }}</dd></div>
             <div class="detail-row"><dt>Age</dt><dd>{{ $patient->age ?? '—' }}</dd></div>
             <div class="detail-row"><dt>Civil status</dt><dd>{{ $patient->civil_status ? ucfirst($patient->civil_status) : '—' }}</dd></div>
         </dl>
@@ -54,7 +55,8 @@
                     @else — @endif
                 </dd>
             </div>
-            <div class="detail-row detail-row--full"><dt>Address</dt><dd>{{ $patient->address }}</dd></div>
+            <div class="detail-row detail-row--full"><dt>Home address</dt><dd>{{ $patient->display_home_address ?: '—' }}</dd></div>
+            <div class="detail-row detail-row--full"><dt>Present address</dt><dd>{{ $patient->display_present_address ?: '—' }}</dd></div>
         </dl>
     </section>
 

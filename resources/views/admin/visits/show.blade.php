@@ -1,11 +1,7 @@
 @extends('layouts.uno')
-@section('title', 'Visit Details')
+@section('title', 'Visit details')
+@section('eyebrow', 'Clinic visit')
+
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h2>Visit #{{ $id }}</h2>
-            <a class="btn btn-outline" href="{{ route('admin.visits.index') }}">Back</a>
-        </div>
-        <p>Visit detail view - wire this to the Visit model when the module is implemented.</p>
-    </div>
+    @include('visits._page_show', ['area' => 'admin'])
 @endsection

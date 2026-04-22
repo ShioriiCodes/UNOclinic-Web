@@ -26,8 +26,26 @@ class ClientPatientController extends Controller
         $user    = $request->user();
         $patient = $user?->patient()?->first();
 
+        $recentMonitorings = collect();
+        if ($patient) {
+            $patient->loadMissing([
+                'parents', 'guardians',
+                'medicalHistories.condition',
+                'patientAllergies', 'medications', 'hospitalizations',
+                'consents' => fn ($q) => $q->latest('signed_at'),
+            ]);
+
+            $recentMonitorings = $patient->healthMonitorings()
+                ->with('recorder:id,name')
+                ->orderByDesc('monitoring_date')
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get();
+        }
+
         return view('client.my-record', [
-            'patient' => $patient,
+            'patient'           => $patient,
+            'recentMonitorings' => $recentMonitorings,
         ]);
     }
 }

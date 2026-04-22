@@ -58,8 +58,19 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Master list of medical conditions (Section D of the IT Student
+        // Health Record Clinic form) — referenced by patient_medical_histories.
+        $this->call(MedicalConditionSeeder::class);
+
         // Patients (demo data) - runs AFTER users so it can link
         // the default client account to a patient record.
         $this->call(PatientSeeder::class);
+
+        // Default inventory categories (Medicine, Medical Supply, etc.).
+        // Items/batches are added by clinic staff at runtime, not seeded.
+        $this->call(InventoryCategorySeeder::class);
+
+        // System-level admin-configurable defaults (clinic info, disclaimer, etc.).
+        $this->call(SettingsSeeder::class);
     }
 }

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ClinicVisit;
+use App\Models\HealthCertificate;
+use App\Models\Referral;
+use App\Models\ServiceRequest;
 use Illuminate\Http\Request;
 
 /**
@@ -117,31 +121,140 @@ class DashboardController extends Controller
     private function clientData(Request $request): array
     {
         $user = $request->user();
+        $patient = $user?->patient()->first();
+
+        $visitCount = $patient
+            ? ClinicVisit::query()->where('patient_id', $patient->id)->count()
+            : 0;
+
+        $certificateCount = $patient
+            ? HealthCertificate::query()->where('patient_id', $patient->id)->count()
+            : 0;
+
+        $referralCount = $patient
+            ? Referral::query()->where('patient_id', $patient->id)->count()
+            : 0;
+
+        $requestCount = ServiceRequest::query()
+            ->where('user_id', $user->id)
+            ->count();
+
+        $latestVisit = $patient
+            ? ClinicVisit::query()
+                ->where('patient_id', $patient->id)
+                ->latest('visit_date')
+                ->latest('id')
+                ->first()
+            : null;
+
+        $recentRequests = ServiceRequest::query()
+            ->where('user_id', $user->id)
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        $certificateStatusSummary = $patient
+            ? HealthCertificate::query()
+                ->where('patient_id', $patient->id)
+                ->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status')
+            : collect();
 
         return [
             'headline' => 'Hello, ' . ($user?->name ?? 'there') . '!',
-            'subtext'  => 'View your visits, request certificates, and keep your profile up to date.',
+            'subtext'  => 'Track your requests, certificates, referrals, and visit history in one place.',
+            'patient'  => $patient,
             'stats' => [
-                ['label' => 'My clinic visits',       'value' => '6', 'icon' => 'visits',       'tone' => 'accent',  'delta' => 'Last visit: Mar 18',   'trend' => 'flat'],
-                ['label' => 'Certificate requests',   'value' => '2', 'icon' => 'certificates', 'tone' => 'primary', 'delta' => '1 approved',           'trend' => 'up'],
-                ['label' => 'Referral status',        'value' => '1', 'icon' => 'referrals',    'tone' => 'info',    'delta' => 'In progress',          'trend' => 'flat'],
-                ['label' => 'Announcements',          'value' => '3', 'icon' => 'announcement', 'tone' => 'success', 'delta' => 'New this week',        'trend' => 'up'],
+                [
+                    'label' => 'My clinic visits',
+                    'value' => (string) $visitCount,
+                    'icon'  => 'visits',
+                    'tone'  => 'accent',
+                    'delta' => $latestVisit ? ('Latest: ' . $latestVisit->visit_date?->format('M j, Y')) : 'No visits yet',
+                    'trend' => 'flat',
+                ],
+                [
+                    'label' => 'My certificates',
+                    'value' => (string) $certificateCount,
+                    'icon'  => 'certificates',
+                    'tone'  => 'primary',
+                    'delta' => ((int) ($certificateStatusSummary[HealthCertificate::STATUS_RELEASED] ?? 0)) . ' released',
+                    'trend' => 'flat',
+                ],
+                [
+                    'label' => 'My referrals',
+                    'value' => (string) $referralCount,
+                    'icon'  => 'referrals',
+                    'tone'  => 'info',
+                    'delta' => ((int) Referral::query()
+                        ->when($patient, fn ($q) => $q->where('patient_id', $patient->id), fn ($q) => $q->whereRaw('1=0'))
+                        ->whereIn('status', [Referral::STATUS_PENDING, Referral::STATUS_SCHEDULED, Referral::STATUS_FOR_FOLLOWUP])
+                        ->count()) . ' active',
+                    'trend' => 'flat',
+                ],
+                [
+                    'label' => 'My requests',
+                    'value' => (string) $requestCount,
+                    'icon'  => 'requests',
+                    'tone'  => 'success',
+                    'delta' => ((int) ServiceRequest::query()
+                        ->where('user_id', $user->id)
+                        ->whereNotIn('status', ServiceRequest::TERMINAL_STATUSES)
+                        ->count()) . ' in progress',
+                    'trend' => 'flat',
+                ],
             ],
             'actions' => [
-                ['title' => 'Request certificate', 'hint' => 'Ask the clinic to issue one',   'icon' => 'request',  'tone' => 'primary', 'href' => route('client.certificates.index')],
-                ['title' => 'View health record',  'hint' => 'Your records and latest notes', 'icon' => 'records',  'tone' => 'accent',  'href' => '#', 'disabled' => true],
-                ['title' => 'Visit history',       'hint' => 'All your past clinic visits',   'icon' => 'history',  'tone' => 'success', 'href' => route('client.visits.index')],
-                ['title' => 'Update profile',      'hint' => 'Keep your info accurate',       'icon' => 'profile',  'tone' => 'warning', 'href' => route('profile.edit')],
+                [
+                    'title' => 'Request Health Clearance',
+                    'hint'  => 'Submit a clearance request to the clinic',
+                    'icon'  => 'request',
+                    'tone'  => 'primary',
+                    'href'  => route('client.requests.create', ['type' => ServiceRequest::TYPE_HEALTH_CLEARANCE]),
+                ],
+                [
+                    'title' => 'Request Medical Certificate',
+                    'hint'  => 'Submit a certificate request with purpose',
+                    'icon'  => 'certificates',
+                    'tone'  => 'accent',
+                    'href'  => route('client.requests.create', ['type' => ServiceRequest::TYPE_MEDICAL_CERTIFICATE]),
+                ],
+                [
+                    'title' => 'Request Consultation',
+                    'hint'  => 'Describe your concern and preferred date',
+                    'icon'  => 'history',
+                    'tone'  => 'success',
+                    'href'  => route('client.requests.create', ['type' => ServiceRequest::TYPE_CONSULTATION]),
+                ],
+                [
+                    'title' => 'Send Inquiry',
+                    'hint'  => 'Ask non-emergency clinic questions',
+                    'icon'  => 'profile',
+                    'tone'  => 'warning',
+                    'href'  => route('client.requests.create', ['type' => ServiceRequest::TYPE_CLINIC_INQUIRY]),
+                ],
             ],
-            'recentVisits' => [
-                ['date' => 'Mar 18, 2026', 'reason' => 'General check-up',        'status' => 'done'],
-                ['date' => 'Feb 02, 2026', 'reason' => 'Medical certificate',     'status' => 'approved'],
-                ['date' => 'Jan 15, 2026', 'reason' => 'Follow-up consultation',  'status' => 'done'],
-            ],
-            'announcements' => [
-                ['title' => 'Clinic holiday hours', 'meta' => 'Clinic closes early on April 30.', 'dot' => 'accent'],
-                ['title' => 'Free flu vaccination', 'meta' => 'Walk-ins welcome this Friday.',    'dot' => 'success'],
-                ['title' => 'Update your contact info', 'meta' => 'Please verify your number.',    'dot' => 'warning'],
+            'recentVisits' => $patient
+                ? ClinicVisit::query()
+                    ->where('patient_id', $patient->id)
+                    ->latest('visit_date')
+                    ->latest('id')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (ClinicVisit $visit) => [
+                        'date'   => $visit->visit_date?->format('M j, Y') ?? '—',
+                        'reason' => $visit->chief_complaint ?: 'No chief complaint recorded',
+                        'status' => $visit->status,
+                    ])
+                    ->all()
+                : [],
+            'recentRequests' => $recentRequests,
+            'certificateStatusSummary' => [
+                'released' => (int) ($certificateStatusSummary[HealthCertificate::STATUS_RELEASED] ?? 0),
+                'approved' => (int) ($certificateStatusSummary[HealthCertificate::STATUS_APPROVED] ?? 0),
+                'pending'  => (int) ($certificateStatusSummary[HealthCertificate::STATUS_PENDING] ?? 0),
+                'rejected' => (int) ($certificateStatusSummary[HealthCertificate::STATUS_REJECTED] ?? 0),
             ],
         ];
     }

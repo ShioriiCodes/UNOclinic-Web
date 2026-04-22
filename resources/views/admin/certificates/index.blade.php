@@ -1,9 +1,7 @@
 @extends('layouts.uno')
-@section('title', 'Certificates')
+@section('title', 'Health Certificates')
+@section('eyebrow', 'Administrator')
+
 @section('content')
-    @include('partials.module-placeholder', [
-        'heading'     => 'Certificates',
-        'description' => 'Manage Certificates.',
-        'actions'     => [['label' => '+ New Certificate', 'href' => route('admin.certificates.create'), 'style' => 'primary']],
-    ])
+    @include('certificates._page_index', ['area' => 'admin'])
 @endsection

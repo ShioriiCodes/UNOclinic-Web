@@ -93,6 +93,12 @@
             </div>
 
             <div class="form-group">
+                <label for="place_of_birth">Place of birth</label>
+                <input type="text" id="place_of_birth" name="place_of_birth" value="{{ $val('place_of_birth') }}" class="form-control @error('place_of_birth') is-invalid @enderror" maxlength="150" placeholder="City / Province">
+                @error('place_of_birth') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="form-group">
                 <label for="civil_status">Civil status</label>
                 <select id="civil_status" name="civil_status" class="form-control @error('civil_status') is-invalid @enderror">
                     <option value="">— Select —</option>
@@ -128,7 +134,20 @@
             <div class="form-group form-group--full">
                 <label for="address">Address <span class="req">*</span></label>
                 <input type="text" id="address" name="address" value="{{ $val('address') }}" class="form-control @error('address') is-invalid @enderror" maxlength="255" required>
+                <span class="form-hint">Default/main address. Use the fields below to record separate Home vs Present addresses from the Student Health Record form.</span>
                 @error('address') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="form-group form-group--full">
+                <label for="home_address">Home address</label>
+                <input type="text" id="home_address" name="home_address" value="{{ $val('home_address') }}" class="form-control @error('home_address') is-invalid @enderror" maxlength="255" placeholder="Permanent home address">
+                @error('home_address') <span class="form-error">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="form-group form-group--full">
+                <label for="present_address">Present address</label>
+                <input type="text" id="present_address" name="present_address" value="{{ $val('present_address') }}" class="form-control @error('present_address') is-invalid @enderror" maxlength="255" placeholder="Where the student currently stays">
+                @error('present_address') <span class="form-error">{{ $message }}</span> @enderror
             </div>
         </div>
     </section>
@@ -237,6 +256,38 @@
                     </select>
                     <span class="form-hint">Only unlinked client users are listed.</span>
                     @error('user_id') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================ DATA SUBJECT CONSENT (create-time) ================ --}}
+    @if ($mode === 'create')
+        <section class="form-section" aria-labelledby="section-consent">
+            <header class="form-section__head">
+                <h3 id="section-consent">Declaration and Data Subject Consent <span class="form-section__tag">Optional but recommended</span></h3>
+                <p>Matches the declaration on the Student Health Record form. Tick the box and type the student’s full name to log an acknowledgement.</p>
+            </header>
+
+            <div class="form-grid">
+                <div class="form-group form-group--full">
+                    <label class="consent-check">
+                        <input type="checkbox" name="consent_ack" value="1" @checked(old('consent_ack'))>
+                        <span>
+                            I certify that the information provided is true and correct.
+                            I give my consent to PSU Quezon Campus Medical Clinic to collect
+                            and process my personal and health information for the purpose
+                            of medical care, in accordance with the Data Privacy Act.
+                        </span>
+                    </label>
+                    @error('consent_ack') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="consent_signed_name">Signed name</label>
+                    <input type="text" id="consent_signed_name" name="consent_signed_name" value="{{ old('consent_signed_name') }}" class="form-control @error('consent_signed_name') is-invalid @enderror" maxlength="150" placeholder="Full name as it appears on the form">
+                    <span class="form-hint">Required only when the acknowledgement box above is ticked.</span>
+                    @error('consent_signed_name') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
             </div>
         </section>

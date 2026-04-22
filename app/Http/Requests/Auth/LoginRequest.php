@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -50,7 +51,36 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        /*
+         * Status gate. Credentials are valid at this point, but we refuse
+         * to establish the session for non-active accounts and clear any
+         * partial authentication so a suspended/archived user isn't left
+         * half-logged-in.
+         */
+        $user = Auth::user();
+        if ($user instanceof User && ! $user->isActive()) {
+            Auth::guard('web')->logout();
+            $this->session()?->invalidate();
+            $this->session()?->regenerateToken();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => $this->statusBlockedMessage($user),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /** Friendly but non-informative message. Avoid leaking account state. */
+    protected function statusBlockedMessage(User $user): string
+    {
+        return match ($user->status) {
+            User::STATUS_SUSPENDED => 'This account is currently suspended. Please contact the clinic administrator.',
+            User::STATUS_ARCHIVED  => 'This account is no longer active. Please contact the clinic administrator.',
+            default                => 'This account cannot sign in right now.',
+        };
     }
 
     /**

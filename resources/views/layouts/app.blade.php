@@ -67,11 +67,13 @@
                 <div>&copy; {{ now()->year }} UNOclinic &middot; Web-Based Clinic Management System</div>
                 <div>
                     {{-- <a href="{{ route('home') }}">Home</a> --}}
-                    <span aria-hidden="true" style="margin: 0 .35rem;">&middot;</span>
+                    {{-- <span aria-hidden="true" style="margin: 0 .35rem;">&middot;</span> --}}
                     <a href="{{ route('profile.edit') }}">Profile</a>
                 </div>
             </footer>
         </div>
     </div>
+
+    @include('partials.confirm-dialog')
 </body>
 </html>

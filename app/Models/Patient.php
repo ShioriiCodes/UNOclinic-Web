@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Patient extends Model
 {
@@ -39,10 +40,13 @@ class Patient extends Model
         'suffix',
         'sex',
         'birth_date',
+        'place_of_birth',
         'civil_status',
         'contact_number',
         'email',
         'address',
+        'home_address',
+        'present_address',
         'department_or_course',
         'student_or_employee_id',
         'emergency_contact_name',
@@ -77,6 +81,78 @@ class Patient extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function visits(): HasMany
+    {
+        return $this->hasMany(ClinicVisit::class);
+    }
+
+    public function healthCertificates(): HasMany
+    {
+        return $this->hasMany(HealthCertificate::class);
+    }
+
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(Referral::class);
+    }
+
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class);
+    }
+
+    /* ------------------------------------------------------------------
+     |  Student Health Record relationships
+     | ------------------------------------------------------------------ */
+    public function parents(): HasMany
+    {
+        return $this->hasMany(PatientParent::class);
+    }
+
+    public function guardians(): HasMany
+    {
+        return $this->hasMany(PatientGuardian::class);
+    }
+
+    public function medicalHistories(): HasMany
+    {
+        return $this->hasMany(PatientMedicalHistory::class);
+    }
+
+    public function patientAllergies(): HasMany
+    {
+        return $this->hasMany(PatientAllergy::class);
+    }
+
+    public function medications(): HasMany
+    {
+        return $this->hasMany(PatientMedication::class);
+    }
+
+    public function hospitalizations(): HasMany
+    {
+        return $this->hasMany(PatientHospitalization::class);
+    }
+
+    public function consents(): HasMany
+    {
+        return $this->hasMany(PatientConsent::class);
+    }
+
+    public function healthMonitorings(): HasMany
+    {
+        return $this->hasMany(PatientHealthMonitoring::class);
+    }
+
+    /** Has the patient acknowledged the Student Health Record consent? */
+    public function hasAcknowledgedStudentConsent(): bool
+    {
+        return $this->consents()
+            ->where('consent_type', PatientConsent::TYPE_STUDENT_HEALTH_RECORD)
+            ->where('status', PatientConsent::STATUS_ACKNOWLEDGED)
+            ->exists();
+    }
+
     /* ------------------------------------------------------------------
      |  Accessors
      | ------------------------------------------------------------------ */
@@ -99,6 +175,21 @@ class Patient extends Model
     public function getAgeAttribute(): ?int
     {
         return $this->birth_date?->age;
+    }
+
+    /**
+     * Address accessors prefer the specific fields from the Student Health
+     * Record form, falling back to the legacy generic `address` column so
+     * older records render cleanly.
+     */
+    public function getDisplayHomeAddressAttribute(): ?string
+    {
+        return $this->home_address ?: $this->address;
+    }
+
+    public function getDisplayPresentAddressAttribute(): ?string
+    {
+        return $this->present_address ?: $this->address;
     }
 
     /* ------------------------------------------------------------------

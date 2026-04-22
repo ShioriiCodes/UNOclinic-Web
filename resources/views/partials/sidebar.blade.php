@@ -60,12 +60,13 @@
             {!! $navLink('Visits',           'admin.visits.index',       $icons['visits'],       request()->routeIs('admin.visits.*')) !!}
             {!! $navLink('Health Certificates', 'admin.certificates.index', $icons['certificates'], request()->routeIs('admin.certificates.*')) !!}
             {!! $navLink('Referrals',        'admin.referrals.index',    $icons['referrals'],    request()->routeIs('admin.referrals.*')) !!}
+            {!! $navLink('Service Requests', 'admin.requests.index',     $icons['requests'],     request()->routeIs('admin.requests.*')) !!}
             {!! $navLink('Inventory',        'admin.inventory.index',    $icons['inventory'],    request()->routeIs('admin.inventory.*')) !!}
 
             <div class="nav-section">Manage</div>
-            {!! $navLink('Reports',  'admin.reports.index', $icons['reports'],  false, 'Soon') !!}
-            {!! $navLink('Users',    'admin.users.index',   $icons['users'],    false, 'Soon') !!}
-            {!! $navLink('Settings', 'admin.settings',      $icons['settings'], false, 'Soon') !!}
+            {!! $navLink('Reports',  'admin.reports.index', $icons['reports'],  request()->routeIs('admin.reports.*')) !!}
+            {!! $navLink('Users',    'admin.users.index',   $icons['users'],    request()->routeIs('admin.users.*')) !!}
+            {!! $navLink('Settings', 'admin.settings',      $icons['settings'], request()->routeIs('admin.settings*')) !!}
 
         @elseif ($area === 'staff')
             <div class="nav-section">Overview</div>
@@ -76,30 +77,42 @@
             {!! $navLink('Visits',           'staff.visits.index',       $icons['visits'],       request()->routeIs('staff.visits.*')) !!}
             {!! $navLink('Health Certificates', 'staff.certificates.index', $icons['certificates'], request()->routeIs('staff.certificates.*')) !!}
             {!! $navLink('Referrals',        'staff.referrals.index',    $icons['referrals'],    request()->routeIs('staff.referrals.*')) !!}
+            {!! $navLink('Service Requests', 'staff.requests.index',     $icons['requests'],     request()->routeIs('staff.requests.*')) !!}
             {!! $navLink('Inventory',        'staff.inventory.index',    $icons['inventory'],    request()->routeIs('staff.inventory.*')) !!}
+            {!! $navLink('Reports',          'staff.reports.index',      $icons['reports'],      request()->routeIs('staff.reports.*')) !!}
 
         @else
             <div class="nav-section">Overview</div>
             {!! $navLink('Dashboard', 'client.dashboard', $icons['dashboard'], request()->routeIs('client.dashboard')) !!}
 
             <div class="nav-section">My clinic</div>
-            {!! $navLink('My Profile',        'profile.edit',              $icons['profile'],      request()->routeIs('profile.*')) !!}
             {!! $navLink('My Patient Record', 'client.my-record',          $icons['records'],      request()->routeIs('client.my-record')) !!}
             {!! $navLink('My Visits',         'client.visits.index',       $icons['visits'],       request()->routeIs('client.visits.*')) !!}
             {!! $navLink('My Certificates',   'client.certificates.index', $icons['certificates'], request()->routeIs('client.certificates.*')) !!}
-            {!! $navLink('Requests',          'client.requests.index',     $icons['requests'],     false, 'Soon') !!}
+            {!! $navLink('My Referrals',      'client.referrals.index',    $icons['referrals'],    request()->routeIs('client.referrals.*')) !!}
+            {!! $navLink('My Requests',       'client.requests.index',     $icons['requests'],     request()->routeIs('client.requests.*')) !!}
         @endif
     </nav>
 
     <div class="sidebar-footer">
-        @if ($area !== 'client')
-            <div class="nav-section">Account</div>
-            {!! $navLink('Profile', 'profile.edit', $icons['profile'], request()->routeIs('profile.*')) !!}
-        @endif
+        <div class="nav-section">Account</div>
+        {!! $navLink(
+            $area === 'client' ? 'My Profile' : 'Profile',
+            $area === 'client' ? 'client.profile' : 'profile.edit',
+            $icons['profile'],
+            $area === 'client' ? request()->routeIs('client.profile') : request()->routeIs('profile.*')
+        ) !!}
 
         <form method="POST" action="{{ route('logout') }}" class="sidebar-logout">
             @csrf
-            <button type="submit" class="nav-link" data-confirm="Log out of UNOclinic?">
+            <button type="submit"
+                    class="nav-link"
+                    data-confirm="You'll need to sign in again to access your account."
+                    data-confirm-title="Log out of UNOclinic?"
+                    data-confirm-ok="Log out"
+                    data-confirm-cancel="Stay signed in"
+                    data-confirm-tone="primary"
+                    data-confirm-icon="logout">
                 <span class="nav-icon" aria-hidden="true">{!! $icons['logout'] !!}</span>
                 <span class="nav-label">Log out</span>
             </button>

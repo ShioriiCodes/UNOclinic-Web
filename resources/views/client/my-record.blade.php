@@ -1,15 +1,15 @@
 @extends('layouts.uno')
-@section('title', 'My Patient Record')
+@section('title', 'My Health Record')
 @section('eyebrow', 'Client')
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>My Patient Record</h1>
-            <p class="sub">A read-only view of the record the clinic has linked to your account.</p>
+            <h1>My Health Record</h1>
+            <p class="sub">A read-only summary of your linked clinic record.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ route('profile.edit') }}" class="btn btn-outline">Update profile</a>
+            <a href="{{ route('client.profile') }}" class="btn btn-outline">My profile</a>
         </div>
     </div>
 
@@ -17,6 +17,17 @@
         @include('patients._profile', [
             'patient'  => $patient,
             'readOnly' => true,
+        ])
+
+        {{-- Read-only view of the Student Health Record sub-sections.
+             `$area = client` has no matching section routes, so the
+             "Add …" and "Remove" controls are never rendered. --}}
+        @include('patients._sections', [
+            'patient'           => $patient,
+            'area'              => 'client',
+            'readOnly'          => true,
+            'recentMonitorings' => $recentMonitorings ?? collect(),
+            'medicalConditions' => collect(),
         ])
 
         <div class="client-record-footnote alert alert-info" role="note">

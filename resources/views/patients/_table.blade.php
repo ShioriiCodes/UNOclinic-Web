@@ -62,11 +62,20 @@
                                     @if ($canDelete)
                                         <form method="POST"
                                               action="{{ route("{$area}.patients.destroy", $patient) }}"
-                                              onsubmit="return confirm('Delete this patient record? This cannot be undone.');"
                                               class="inline-form">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete {{ $patient->full_name }}">Delete</button>
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    aria-label="Delete {{ $patient->full_name }}"
+                                                    data-confirm="This will permanently remove {{ $patient->full_name }}'s patient record."
+                                                    data-confirm-title="Delete patient record?"
+                                                    data-confirm-ok="Delete"
+                                                    data-confirm-cancel="Cancel"
+                                                    data-confirm-tone="danger"
+                                                    data-confirm-icon="trash">
+                                                Delete
+                                            </button>
                                         </form>
                                     @endif
                                 </div>

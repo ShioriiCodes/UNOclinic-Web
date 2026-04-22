@@ -146,16 +146,184 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /*  Destructive-action confirm via [data-confirm="message"]            */
+    /*  Branded confirm modal via [data-confirm="message"]                 */
+    /*                                                                     */
+    /*  Replaces the native window.confirm() with a custom dialog that     */
+    /*  matches the UNOclinic design system. Optional attrs on the         */
+    /*  trigger:                                                           */
+    /*    data-confirm-title   | data-confirm-ok     | data-confirm-cancel */
+    /*    data-confirm-tone    (primary|danger|accent)                     */
+    /*    data-confirm-icon    (warning|logout|trash|info)                 */
+    /*                                                                     */
+    /*  On confirm:                                                        */
+    /*    - submit buttons trigger their form (requestSubmit, which keeps  */
+    /*      the browser-validation + submit-loading UX intact)             */
+    /*    - links navigate to href                                         */
+    /*    - anything else dispatches a synthetic click with a bypass flag  */
     /* ------------------------------------------------------------------ */
     function initDataConfirm() {
+        var modal = document.querySelector('[data-confirm-modal]');
+        if (!modal) return; // nothing to do on layouts without the partial
+
+        var card        = modal.querySelector('.confirm-modal__card');
+        var titleEl     = modal.querySelector('[data-confirm-title]');
+        var messageEl   = modal.querySelector('[data-confirm-message]');
+        var iconSlot    = modal.querySelector('[data-confirm-icon-slot]');
+        var okBtn       = modal.querySelector('[data-confirm-ok]');
+        var cancelBtn   = modal.querySelector('[data-confirm-cancel]');
+        var backdrop    = modal.querySelector('[data-confirm-dismiss]');
+
+        var pendingEl   = null;  // the trigger we're confirming
+        var prevFocus   = null;  // element to restore focus to on close
+        var keyHandler  = null;
+
+        var ICONS = {
+            warning: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">' +
+                     '<path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+                     '<line x1="12" y1="10" x2="12" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                     '<circle cx="12" cy="17.5" r="1" fill="currentColor"/></svg>',
+            logout:  '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                     '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>' +
+                     '<polyline points="16 17 21 12 16 7"/>' +
+                     '<line x1="21" y1="12" x2="9" y2="12"/></svg>',
+            trash:   '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                     '<polyline points="3 6 5 6 21 6"/>' +
+                     '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>' +
+                     '<path d="M10 11v6M14 11v6"/>' +
+                     '<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+            info:    '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                     '<circle cx="12" cy="12" r="10"/>' +
+                     '<line x1="12" y1="16" x2="12" y2="12"/>' +
+                     '<circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>'
+        };
+
+        function openModal(el) {
+            pendingEl = el;
+            prevFocus = document.activeElement;
+
+            titleEl.textContent   = el.getAttribute('data-confirm-title')  || 'Please confirm';
+            messageEl.textContent = el.getAttribute('data-confirm')        || 'Are you sure?';
+            okBtn.textContent     = el.getAttribute('data-confirm-ok')     || 'Confirm';
+            cancelBtn.textContent = el.getAttribute('data-confirm-cancel') || 'Cancel';
+
+            var tone = el.getAttribute('data-confirm-tone') || 'primary';
+            card.setAttribute('data-tone', tone);
+            okBtn.className = 'confirm-modal__btn confirm-modal__btn--' + tone;
+
+            var iconKey = el.getAttribute('data-confirm-icon');
+            if (!iconKey) {
+                iconKey = tone === 'danger' ? 'trash' : 'warning';
+            }
+            iconSlot.innerHTML = ICONS[iconKey] || ICONS.warning;
+
+            modal.hidden = false;
+            modal.setAttribute('aria-hidden', 'false');
+            // Force reflow before adding the class so the CSS transition runs.
+            // eslint-disable-next-line no-unused-expressions
+            modal.offsetHeight;
+            modal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+
+            // Give focus to Cancel by default — safer for destructive actions.
+            // User can Tab over to the primary button.
+            setTimeout(function () { cancelBtn.focus(); }, reduceMotion ? 0 : 60);
+
+            keyHandler = function (e) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeModal();
+                } else if (e.key === 'Tab') {
+                    trapFocus(e);
+                } else if (e.key === 'Enter' && document.activeElement === okBtn) {
+                    // Allow default Enter on OK button
+                }
+            };
+            document.addEventListener('keydown', keyHandler);
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (keyHandler) {
+                document.removeEventListener('keydown', keyHandler);
+                keyHandler = null;
+            }
+
+            var finish = function () {
+                modal.hidden = true;
+                if (prevFocus && typeof prevFocus.focus === 'function') {
+                    try { prevFocus.focus(); } catch (_) {}
+                }
+                pendingEl = null;
+                prevFocus = null;
+            };
+
+            if (reduceMotion) {
+                finish();
+            } else {
+                setTimeout(finish, 180);
+            }
+        }
+
+        function trapFocus(e) {
+            var focusables = [cancelBtn, okBtn];
+            var first = focusables[0];
+            var last  = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+
+        function triggerAction(el) {
+            // Submit buttons: fire their form so the submit event still runs
+            // (and the submit-state spinner kicks in as usual).
+            var isSubmit = (el.tagName === 'BUTTON' && (el.type || 'submit') === 'submit') ||
+                           (el.tagName === 'INPUT'  && el.type === 'submit');
+            if (isSubmit) {
+                var form = el.closest('form');
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit(el);
+                    } else {
+                        form.submit();
+                    }
+                    return;
+                }
+            }
+
+            // Links: navigate.
+            if (el.tagName === 'A' && el.href) {
+                window.location.href = el.href;
+                return;
+            }
+
+            // Fallback: re-dispatch a click with a bypass flag so our own
+            // handler doesn't catch it again.
+            el.__confirmBypass = true;
+            el.click();
+            el.__confirmBypass = false;
+        }
+
+        okBtn.addEventListener('click', function () {
+            var target = pendingEl;
+            closeModal();
+            if (target) triggerAction(target);
+        });
+
+        cancelBtn.addEventListener('click', closeModal);
+        if (backdrop) backdrop.addEventListener('click', closeModal);
+
         document.querySelectorAll('[data-confirm]').forEach(function (el) {
             el.addEventListener('click', function (e) {
-                var msg = el.getAttribute('data-confirm') || 'Are you sure?';
-                if (!window.confirm(msg)) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                }
+                if (el.__confirmBypass) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                openModal(el);
             });
         });
     }

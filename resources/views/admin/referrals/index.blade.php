@@ -1,9 +1,7 @@
 @extends('layouts.uno')
 @section('title', 'Referrals')
+@section('eyebrow', 'Administrator')
+
 @section('content')
-    @include('partials.module-placeholder', [
-        'heading'     => 'Referrals',
-        'description' => 'Manage Referrals.',
-        'actions'     => [['label' => '+ New Referral', 'href' => route('admin.referrals.create'), 'style' => 'primary']],
-    ])
+    @include('referrals._page_index', ['area' => 'admin'])
 @endsection

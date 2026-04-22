@@ -40,6 +40,9 @@ class PatientRequest extends FormRequest
             'contact_number'=> ['required', 'string', 'max:30'],
             'email'         => ['nullable', 'email:rfc', 'max:150'],
             'address'       => ['required', 'string', 'max:255'],
+            'home_address'  => ['nullable', 'string', 'max:255'],
+            'present_address' => ['nullable', 'string', 'max:255'],
+            'place_of_birth'  => ['nullable', 'string', 'max:150'],
 
             /* --- School Information --- */
             'department_or_course'   => ['required', 'string', 'max:120'],
@@ -63,6 +66,12 @@ class PatientRequest extends FormRequest
                 Rule::exists('users', 'id'),
                 Rule::unique('patients', 'user_id')->ignore($patientId),
             ],
+
+            /* --- Student Health Record consent (create-time acknowledgment) ---
+             | The values below are only consumed when creating a new patient.
+             | The controller translates them into a patient_consents row. */
+            'consent_ack'         => ['nullable', 'accepted'],
+            'consent_signed_name' => ['nullable', 'string', 'max:150', 'required_with:consent_ack'],
         ];
     }
 
@@ -90,6 +99,8 @@ class PatientRequest extends FormRequest
             'middle_name', 'suffix', 'civil_status', 'email',
             'student_or_employee_id', 'blood_type',
             'allergies', 'medical_history', 'user_id',
+            'place_of_birth', 'home_address', 'present_address',
+            'consent_signed_name',
         ];
 
         $data = [];

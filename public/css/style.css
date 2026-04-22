@@ -209,6 +209,9 @@ p  { color: var(--text-secondary); margin: 0 0 .75rem 0; }
 
 .content {
     padding: 1.25rem;
+    /* Grow to fill the remaining height of .main so the footer pins to the
+       bottom of the viewport when content is short (tall monitors). */
+    flex: 1 0 auto;
 }
 
 /* -----------  Cards ----------- */
@@ -1795,9 +1798,17 @@ table.uno-table {
     gap: .75rem 1.25rem;
     margin: 0;
 }
-.detail-row { margin: 0; min-width: 0; }
-.detail-row--full { grid-column: 1 / -1; }
-.detail-row dt {
+.detail-row,
+.detail-grid > div {
+    margin: 0;
+    min-width: 0;
+}
+.detail-row--full,
+.detail-grid__full {
+    grid-column: 1 / -1;
+}
+.detail-row dt,
+.detail-grid > div dt {
     font-size: .75rem;
     font-weight: 600;
     color: var(--text-secondary);
@@ -1805,7 +1816,8 @@ table.uno-table {
     letter-spacing: .05em;
     margin-bottom: .15rem;
 }
-.detail-row dd {
+.detail-row dd,
+.detail-grid > div dd {
     margin: 0;
     color: var(--text-primary);
     font-size: .95rem;
@@ -2022,4 +2034,1850 @@ table.uno-table {
     .profile-summary { position: static; }
     .profile-summary__meta { max-width: 360px; margin-inline: auto; }
 }
+
+/* ===================================================================
+   Confirm modal (branded replacement for window.confirm)
+   Used by [data-confirm] via public/js/app.js -> initDataConfirm().
+   =================================================================== */
+.confirm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+}
+.confirm-modal[hidden] { display: none; }
+.confirm-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.confirm-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.confirm-modal__card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 2rem 1.75rem 1.5rem;
+    text-align: center;
+    transform: translateY(14px) scale(0.98);
+    opacity: 0;
+    transition: transform 200ms ease, opacity 200ms ease;
+    outline: none;
+}
+.confirm-modal.is-open .confirm-modal__card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.confirm-modal__icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.confirm-modal__card[data-tone="danger"] .confirm-modal__icon {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.confirm-modal__card[data-tone="accent"] .confirm-modal__icon {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.confirm-modal__icon svg { width: 28px; height: 28px; }
+
+.confirm-modal__title {
+    margin: 0 0 .5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+}
+
+.confirm-modal__message {
+    margin: 0 0 1.5rem;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.confirm-modal__actions {
+    display: flex;
+    gap: .6rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.confirm-modal__btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: .65rem 1.5rem;
+    font-size: .925rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 120px;
+    transition: background-color 140ms ease, color 140ms ease,
+                border-color 140ms ease, transform 100ms ease,
+                box-shadow 140ms ease;
+}
+.confirm-modal__btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.confirm-modal__btn:active { transform: translateY(1px); }
+
+.confirm-modal__btn--ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border);
+}
+.confirm-modal__btn--ghost:hover {
+    background: var(--bg-alt);
+    color: var(--text-primary);
+    border-color: #D1D5DB;
+}
+
+.confirm-modal__btn--primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+}
+.confirm-modal__btn--primary:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+}
+
+.confirm-modal__btn--danger {
+    background: var(--danger);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+}
+.confirm-modal__btn--danger:hover {
+    background: #B91C1C;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+}
+.confirm-modal__card[data-tone="danger"] .confirm-modal__btn--ghost:focus-visible {
+    outline-color: var(--danger);
+}
+
+.confirm-modal__btn--accent {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.28);
+}
+.confirm-modal__btn--accent:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 6px 16px rgba(15, 76, 129, 0.35);
+}
+
+@media (max-width: 480px) {
+    .confirm-modal__card { padding: 1.5rem 1.25rem 1.25rem; }
+    .confirm-modal__btn { flex: 1 1 auto; min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-modal,
+    .confirm-modal__card {
+        transition: none;
+    }
+    .confirm-modal__card {
+        transform: none;
+    }
+}
+
+
+
+
+/* ===================================================================
+ * Clinic Visits Module
+ * =================================================================== */
+
+/* ----- Visit date cell (used in tables) ----- */
+.visit-date { display: flex; flex-direction: column; line-height: 1.2; }
+.visit-date__main { font-weight: 600; color: var(--text-primary); }
+.visit-date__sub  { font-size: .8rem; color: var(--text-secondary); }
+
+/* ----- Status pills (visit status + any status-style indicator) ----- */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.status-pill::before {
+    content: "";
+    width: .4rem;
+    height: .4rem;
+    border-radius: 999px;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.status-pill--completed {
+    color: var(--success, #16A34A);
+    background: rgba(22, 163, 74, 0.10);
+    border-color: rgba(22, 163, 74, 0.25);
+}
+.status-pill--pending {
+    color: var(--warning, #D97706);
+    background: rgba(217, 119, 6, 0.10);
+    border-color: rgba(217, 119, 6, 0.25);
+}
+.status-pill--referred {
+    color: var(--accent, #0F4C81);
+    background: var(--accent-soft, rgba(15, 76, 129, 0.10));
+    border-color: rgba(15, 76, 129, 0.25);
+}
+.status-pill--cancelled {
+    color: var(--text-secondary, #6B7280);
+    background: rgba(107, 114, 128, 0.12);
+    border-color: rgba(107, 114, 128, 0.25);
+}
+
+/* ----- Visits table: tighter chief-complaint column ----- */
+.visits-table .col-wrap {
+    max-width: 380px;
+    white-space: normal;
+    word-break: break-word;
+    color: var(--text-primary);
+}
+
+/* ----- Visit detail page: header ----- */
+.visit-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.visit-profile__header {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius-lg, 16px);
+    padding: 1.5rem;
+    box-shadow: var(--shadow, 0 4px 10px rgba(17, 24, 39, 0.06));
+}
+.visit-profile__avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius, 10px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary, #F97316), var(--accent, #0F4C81));
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(15, 76, 129, 0.25);
+}
+.visit-profile__body { flex: 1 1 auto; min-width: 0; }
+.visit-profile__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: .5rem;
+}
+.visit-profile__name {
+    margin: 0 0 .25rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+.visit-profile__name a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--border);
+}
+.visit-profile__name a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.visit-profile__sub {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: .9rem;
+}
+
+/* ----- Vitals grid ----- */
+.vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: .75rem;
+}
+.vitals-grid__item {
+    background: var(--bg-alt, #F3F4F6);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius, 10px);
+    padding: .75rem .9rem;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+.vitals-grid__label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.vitals-grid__value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ----- Audit meta footer strip ----- */
+.audit-meta {
+    font-size: .8rem;
+    color: var(--text-secondary);
+    padding: .5rem 0 0;
+    border-top: 1px dashed var(--border);
+}
+
+/* ----- Responsive tweaks ----- */
+@media (max-width: 640px) {
+    .visit-profile__header { flex-direction: column; }
+    .visit-profile__avatar { width: 52px; height: 52px; font-size: 1.2rem; }
+    .visit-profile__name { font-size: 1.2rem; }
+    .visits-table .col-wrap { max-width: 220px; }
+}
+
+
+/* ===================================================================
+ * IT Client Form alignment: patient summary on visit form,
+ * visit history panel on patient show page.
+ * =================================================================== */
+
+/* ----- Patient summary panel inside the visit form ----- */
+.patient-summary {
+    margin-top: .75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    background: var(--accent-soft, rgba(15, 76, 129, 0.10));
+    border: 1px solid rgba(15, 76, 129, 0.20);
+    border-radius: var(--radius, 10px);
+    padding: .9rem 1rem;
+}
+.patient-summary__avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm, 6px);
+    background: linear-gradient(135deg, var(--primary, #F97316), var(--accent, #0F4C81));
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.patient-summary__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: .5rem 1rem;
+    margin: 0;
+    flex: 1 1 240px;
+    min-width: 0;
+}
+.patient-summary__grid > div       { min-width: 0; }
+.patient-summary__grid dt {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+    margin: 0;
+}
+.patient-summary__grid dd {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    word-break: break-word;
+}
+.patient-summary__full { grid-column: 1 / -1; }
+.patient-summary__link {
+    font-size: .8rem;
+    color: var(--accent, #0F4C81);
+    text-decoration: none;
+    font-weight: 600;
+    align-self: flex-start;
+}
+.patient-summary__link:hover { text-decoration: underline; }
+
+/* ----- Vitals grid on the form: align to IT Client Form's 3-col feel ----- */
+.form-grid--vitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: .75rem 1rem;
+}
+.it-client-form .form-section__head h3 .muted {
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-size: .85rem;
+    margin-left: .35rem;
+}
+
+/* ----- Client info detail grid on the visit show page ----- */
+.detail-grid--client .detail-row { padding: .25rem 0; }
+
+/* ----- Visit history panel on patient show page ----- */
+.visit-history__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.visit-history__actions {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+.visit-history__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.visit-history__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: .75rem .9rem;
+    background: var(--bg-alt, #F3F4F6);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius, 10px);
+    transition: background .15s, border-color .15s;
+}
+.visit-history__item:hover {
+    background: #fff;
+    border-color: var(--accent, #0F4C81);
+}
+.visit-history__date {
+    display: flex;
+    flex-direction: column;
+    min-width: 90px;
+    line-height: 1.2;
+}
+.visit-history__date-main {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: .95rem;
+}
+.visit-history__date-sub {
+    font-size: .75rem;
+    color: var(--text-secondary);
+}
+.visit-history__body { min-width: 0; }
+.visit-history__body > * + * { margin-top: .25rem; }
+.visit-history__complaint {
+    margin: 0;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+.visit-history__meta {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--text-secondary);
+}
+.visit-history__action { align-self: center; }
+
+@media (max-width: 600px) {
+    .visit-history__item {
+        grid-template-columns: 1fr;
+        gap: .5rem;
+    }
+    .visit-history__action { justify-self: flex-start; }
+    .patient-summary { flex-direction: column; align-items: stretch; }
+    .patient-summary__link { align-self: flex-end; }
+}
+
+/* ==================================================================
+ *  Health Certificates (IT Health Clearance + other types)
+ * ================================================================== */
+
+/* ----- Certificate type pill (distinct from status pill) ----- */
+.cert-type-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    background: var(--bg-alt, #F3F4F6);
+    color: var(--text-secondary, #6B7280);
+    border-color: var(--border, #E5E7EB);
+}
+.cert-type-pill--health_clearance {
+    color: var(--accent, #0F4C81);
+    background: var(--accent-soft, rgba(15, 76, 129, 0.10));
+    border-color: rgba(15, 76, 129, 0.25);
+}
+.cert-type-pill--medical_certificate {
+    color: var(--primary, #F97316);
+    background: var(--primary-soft, rgba(249, 115, 22, 0.10));
+    border-color: rgba(249, 115, 22, 0.28);
+}
+.cert-type-pill--fit_to_work,
+.cert-type-pill--fit_to_study,
+.cert-type-pill--ojt,
+.cert-type-pill--enrollment {
+    color: var(--text-primary, #111827);
+    background: #F3F4F6;
+    border-color: var(--border, #E5E7EB);
+}
+
+/* ----- Request source pills (walk-in vs referral form) ----- */
+.cert-source-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .18rem .55rem;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 999px;
+    border: 1px solid var(--border, #E5E7EB);
+    background: #F9FAFB;
+    color: var(--text-secondary, #6B7280);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+.cert-source-pill--walk_in {
+    color: var(--text-secondary, #6B7280);
+    background: #F3F4F6;
+    border-color: var(--border, #E5E7EB);
+}
+.cert-source-pill--referral_for_medical_certificate {
+    color: var(--primary, #F97316);
+    background: var(--primary-soft, rgba(249, 115, 22, 0.10));
+    border-color: rgba(249, 115, 22, 0.30);
+}
+
+/* ----- Medical Certificate preview: inline fill-in blanks ----- */
+.cert-preview__statement {
+    margin: 1rem 0;
+    line-height: 1.8;
+    font-size: 1rem;
+}
+.cert-preview__fill {
+    display: inline-block;
+    min-width: 10ch;
+    padding: 0 .35em;
+    border-bottom: 1.5px solid var(--text-primary, #111827);
+    color: var(--accent, #0F4C81);
+    font-weight: 600;
+}
+.cert-preview__fill--blank {
+    color: var(--text-secondary, #6B7280);
+    font-weight: 400;
+    letter-spacing: .15em;
+}
+
+/* ----- Extra status pills used by the certificate workflow ----- */
+.status-pill--approved {
+    color: var(--accent, #0F4C81);
+    background: var(--accent-soft, rgba(15, 76, 129, 0.10));
+    border-color: rgba(15, 76, 129, 0.25);
+}
+.status-pill--released {
+    color: var(--success, #16A34A);
+    background: rgba(22, 163, 74, 0.10);
+    border-color: rgba(22, 163, 74, 0.25);
+}
+.status-pill--rejected {
+    color: var(--danger, #DC2626);
+    background: var(--danger-soft, rgba(220, 38, 38, 0.10));
+    border-color: rgba(220, 38, 38, 0.28);
+}
+
+/* ----- Certificates table: tighter purpose column ----- */
+.certificates-table .col-wrap {
+    max-width: 380px;
+    white-space: normal;
+    word-break: break-word;
+    color: var(--text-primary);
+}
+
+/* ----- Referrals: reuse the same look as visits table ----- */
+.referrals-table .col-wrap {
+    max-width: 380px;
+    white-space: normal;
+    word-break: break-word;
+    color: var(--text-primary);
+}
+
+/* ----- Scheduled status pill (used by referrals workflow) ----- */
+.status-pill--scheduled {
+    color: var(--accent, #0F4C81);
+    background: var(--accent-soft, rgba(15, 76, 129, 0.10));
+    border-color: rgba(15, 76, 129, 0.25);
+}
+
+/* ----- Printable preview: identity block on referral ----- */
+.cert-preview__ident {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.cert-preview__ident-full {
+    grid-column: 1 / -1;
+}
+.cert-preview__section {
+    margin: 1.25rem 0 .5rem;
+    font-size: .85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--accent, #0F4C81);
+    border-bottom: 1px solid var(--border, #E5E7EB);
+    padding-bottom: .2rem;
+}
+
+/* ----- Vital signs read-only grid on the certificate form ----- */
+.vital-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: .75rem 1.25rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background: var(--bg-alt, #F3F4F6);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius, 10px);
+}
+.vital-grid > div { min-width: 0; }
+.vital-grid dt {
+    margin: 0 0 .15rem;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary, #6B7280);
+}
+.vital-grid dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-primary, #111827);
+    word-break: break-word;
+}
+
+/* ----- Disclaimer callout: Health Clearance ≠ Medical Certificate ----- */
+.cert-disclaimer {
+    border: 1px solid rgba(220, 38, 38, 0.30);
+    border-left-width: 4px;
+    background: var(--danger-soft, rgba(220, 38, 38, 0.08));
+    color: var(--text-primary, #111827);
+    border-radius: var(--radius, 10px);
+    padding: 1rem 1.15rem;
+    margin: 1.25rem 0;
+    display: block;
+}
+.cert-disclaimer__title {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--danger, #DC2626);
+    margin-bottom: .35rem;
+}
+.cert-disclaimer__body {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.45;
+    color: var(--text-primary, #111827);
+}
+.cert-disclaimer__body--emphasis {
+    margin-top: .4rem;
+    font-weight: 600;
+}
+.cert-disclaimer--print {
+    margin-top: 1rem;
+    background: #fff;
+    border-color: var(--border, #E5E7EB);
+}
+.cert-disclaimer--print .cert-disclaimer__title { color: var(--accent, #0F4C81); }
+
+/* ----- Printable preview (paper look on screen) ----- */
+.cert-preview {
+    position: relative;
+}
+.cert-preview__watermark {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--text-secondary, #6B7280);
+    text-transform: uppercase;
+}
+.cert-preview__paper {
+    background: #fff;
+    border: 1px dashed var(--border, #E5E7EB);
+    border-radius: var(--radius, 10px);
+    padding: 2rem 2.25rem;
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(17, 24, 39, 0.05));
+    color: var(--text-primary, #111827);
+    line-height: 1.6;
+}
+.cert-preview__head {
+    text-align: center;
+    border-bottom: 1px solid var(--border, #E5E7EB);
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+}
+.cert-preview__eyebrow {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--accent, #0F4C81);
+}
+.cert-preview__title {
+    margin: .25rem 0;
+    font-size: 1.4rem;
+    letter-spacing: .04em;
+}
+.cert-preview__meta {
+    margin: 0;
+    font-size: .85rem;
+    color: var(--text-secondary, #6B7280);
+}
+.cert-preview__body p { margin: 0 0 1rem; }
+.cert-preview__vitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: .5rem 1.25rem;
+    margin: 1rem 0;
+    padding: .85rem 1rem;
+    background: var(--bg-alt, #F3F4F6);
+    border-radius: var(--radius-sm, 6px);
+}
+.cert-preview__vitals dt {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary, #6B7280);
+    margin: 0;
+}
+.cert-preview__vitals dd {
+    margin: 0;
+    font-weight: 600;
+}
+.cert-preview__notes { margin-top: .75rem; }
+.cert-preview__foot {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+.cert-preview__sig { text-align: center; min-width: 240px; }
+.cert-preview__sig-line {
+    display: block;
+    border-top: 1px solid var(--text-primary, #111827);
+    height: 1px;
+    margin-bottom: .35rem;
+}
+.cert-preview__sig-label {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--text-secondary, #6B7280);
+}
+
+/* ----- Inline action forms on the show page (Approve / Release / Reject) ----- */
+.inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* ----- Form input: explicitly-disabled option styling (staff view) ----- */
+select[data-staff-restricted] option:disabled {
+    color: var(--text-secondary, #6B7280);
+}
+
+/* ----- Responsive tweaks ----- */
+@media (max-width: 600px) {
+    .cert-preview__paper { padding: 1.25rem; }
+    .cert-preview__foot { justify-content: stretch; }
+    .cert-preview__sig { width: 100%; }
+}
+
+/* ----- Print rules: hide app chrome, show the paper block ----- */
+@media print {
+    body > * { visibility: hidden !important; }
+    .cert-preview,
+    .cert-preview * { visibility: visible !important; }
+    .cert-preview {
+        position: absolute !important;
+        left: 0; top: 0; right: 0;
+        box-shadow: none !important;
+    }
+    .cert-preview__paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    .panel-card__header,
+    .cert-preview__watermark { display: none !important; }
+    .cert-disclaimer--print { page-break-inside: avoid; }
+}
+
+/* =======================================================================
+   STUDENT HEALTH RECORD — sections on the patient show page
+   ======================================================================= */
+
+/* Sticky anchor nav that lets staff jump between SHR sections. */
+.patient-sectionnav {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 1rem 0 0;
+    padding: .5rem .25rem;
+    background: var(--surface, #fff);
+    border-bottom: 1px solid var(--border, #E5E7EB);
+    -webkit-overflow-scrolling: touch;
+}
+.patient-sectionnav ul {
+    display: flex;
+    gap: .35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.patient-sectionnav li { flex: 0 0 auto; }
+.patient-sectionnav a {
+    display: inline-block;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    background: var(--surface-muted, #F3F4F6);
+    color: var(--text-secondary, #374151);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s;
+}
+.patient-sectionnav a:hover {
+    background: #0F4C81;
+    color: #fff;
+}
+
+/* Page title block used by monitoring create/edit pages. */
+.page-title-block {
+    margin: 0 0 1rem;
+}
+.page-title-block h1 {
+    margin: 0 0 .25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary, #111827);
+}
+.page-title-block p {
+    margin: 0;
+    color: var(--text-secondary, #6B7280);
+}
+
+/* Shared patient sub-record list (parents, guardians, meds, etc.). */
+.patient-shr .panel-card__body { padding-top: .75rem; }
+
+.shr-list {
+    list-style: none;
+    margin: 0 0 .75rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.shr-list__item {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: .65rem .85rem;
+    background: var(--surface-muted, #F9FAFB);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: 10px;
+}
+.shr-list__body { min-width: 0; flex: 1; }
+.shr-list__title {
+    font-weight: 600;
+    color: var(--text-primary, #111827);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    align-items: center;
+}
+.shr-list__meta {
+    margin-top: .25rem;
+    font-size: .85rem;
+    color: var(--text-secondary, #6B7280);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.shr-list__meta span::before {
+    content: '•';
+    margin-right: .4rem;
+    color: var(--border, #D1D5DB);
+}
+.shr-list__meta span:first-child::before { content: ''; margin: 0; }
+
+.shr-list__tag {
+    display: inline-block;
+    padding: .1rem .5rem;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #0F4C81;
+    background: #E6EEF6;
+    border-radius: 999px;
+}
+
+.shr-tag--food     { color: #92400E; background: #FEF3C7; }
+.shr-tag--medicine { color: #991B1B; background: #FEE2E2; }
+.shr-tag--others   { color: #374151; background: #E5E7EB; }
+
+.shr-list__action form { margin: 0; }
+
+/* Collapsible "+ Add …" row under each section. */
+.shr-addrow {
+    margin-top: .25rem;
+    border: 1px dashed var(--border, #D1D5DB);
+    border-radius: 10px;
+    padding: 0;
+    background: #fff;
+}
+.shr-addrow[open] { padding: .85rem; }
+.shr-addrow > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: .65rem .85rem;
+    font-weight: 600;
+    color: #0F4C81;
+    user-select: none;
+}
+.shr-addrow > summary::-webkit-details-marker { display: none; }
+.shr-addrow > summary:hover { color: #F97316; }
+.shr-addrow__form { margin-top: .5rem; }
+
+.form-actions--inline {
+    margin-top: .75rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--border, #E5E7EB);
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+
+/* Consent acknowledgement checkbox in the patient create form. */
+.consent-check {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    padding: .75rem .9rem;
+    background: #F9FAFB;
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.4;
+    color: var(--text-primary, #111827);
+}
+.consent-check input[type="checkbox"] {
+    margin-top: .25rem;
+    width: 1rem;
+    height: 1rem;
+    accent-color: #F97316;
+    cursor: pointer;
+}
+
+/* Consent status card on the patient show page. */
+.consent-card {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    padding: .75rem .9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border, #E5E7EB);
+}
+.consent-card--ok      { background: #ECFDF5; border-color: #A7F3D0; }
+.consent-card--missing { background: #FFFBEB; border-color: #FDE68A; }
+.consent-card__body { flex: 1; min-width: 0; }
+.consent-card__signed { margin: 0; }
+.consent-card__text summary {
+    margin-top: .5rem;
+    cursor: pointer;
+    color: #0F4C81;
+    font-weight: 600;
+}
+.consent-card__text p { margin: .5rem 0 0; color: var(--text-secondary, #374151); }
+
+.consent-card__badge {
+    flex: 0 0 auto;
+    align-self: center;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    background: #059669;
+    color: #fff;
+}
+.consent-card__badge--warn { background: #D97706; }
+
+/* Periodic health monitoring table on the show page. */
+.monitoring-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+}
+.monitoring-table th,
+.monitoring-table td {
+    padding: .55rem .6rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border, #E5E7EB);
+}
+.monitoring-table thead th {
+    background: var(--surface-muted, #F9FAFB);
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary, #6B7280);
+}
+.monitoring-table tbody tr:hover { background: #FAFBFC; }
+.monitoring-table__actions {
+    white-space: nowrap;
+    text-align: right;
+}
+.monitoring-table__actions form { display: inline; margin-left: .25rem; }
+
+.table-responsive { overflow-x: auto; }
+
+.bmi-pill {
+    display: inline-block;
+    margin-left: .4rem;
+    padding: .05rem .45rem;
+    font-size: .7rem;
+    font-weight: 700;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.bmi-pill--normal      { background: #D1FAE5; color: #065F46; }
+.bmi-pill--underweight { background: #DBEAFE; color: #1E40AF; }
+.bmi-pill--overweight  { background: #FEF3C7; color: #92400E; }
+.bmi-pill--obese       { background: #FEE2E2; color: #991B1B; }
+
+/* Responsive tweaks for the SHR section UI. */
+@media (max-width: 640px) {
+    .shr-list__item {
+        flex-direction: column;
+    }
+    .shr-list__action { align-self: flex-end; }
+    .monitoring-table th,
+    .monitoring-table td { padding: .45rem .4rem; font-size: .85rem; }
+    .patient-sectionnav a { padding: .3rem .6rem; font-size: .8rem; }
+}
+
+/* =======================================================================
+   CLINIC VISITS — IT Client Form printable preview
+   A thin extension of .cert-preview used on the visit details page.
+   Shares the certificate paper look but adds a stacked consult list and
+   a tighter vitals grid (more columns, since IT Client Form has 7 vitals).
+   ======================================================================= */
+
+/* Stacked "Chief complaint / Action taken / Medications / Health teachings"
+   block shown inside the printed IT Client Form. */
+.cert-preview--client .client-form__consult {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+.cert-preview--client .client-form__consult > div {
+    padding: .5rem .75rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+.cert-preview--client .client-form__consult dt {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #0F4C81;
+    margin-bottom: .2rem;
+}
+.cert-preview--client .client-form__consult dd {
+    margin: 0;
+    color: #111827;
+    line-height: 1.45;
+    word-wrap: break-word;
+}
+
+/* Tighter vitals grid on the IT Client Form (7 items instead of 6). */
+.cert-preview--client .cert-preview__vitals {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+/* Live patient summary polish: when hydrated by JS it can flash on change,
+   so give it a tiny transition so swaps feel smooth. */
+.patient-summary[hidden] { display: none !important; }
+.patient-summary dd[data-summary-name],
+.patient-summary dd[data-summary-age],
+.patient-summary dd[data-summary-sex],
+.patient-summary dd[data-summary-program],
+.patient-summary dd[data-summary-address] {
+    transition: color .15s ease;
+}
+
+/* Print tweaks specific to IT Client Form preview. */
+@media print {
+    .cert-preview--client .client-form__consult > div {
+        border-color: #111827;
+        break-inside: avoid;
+    }
+    .cert-preview--client .client-form__consult dt { color: #111827; }
+}
+
+
+/* =========================================================
+   Certificate download control (added by download-control task)
+   ========================================================= */
+
+/* Yes/No pill shown on certificate detail pages. */
+.dl-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.dl-pill--on  { color: #065F46; background: #D1FAE5; border: 1px solid #6EE7B7; }
+.dl-pill--off { color: #7C2D12; background: #FEE2E2; border: 1px solid #FCA5A5; }
+
+/* Client-side download card on the certificate show page. */
+.cert-download-card .panel-card__body { padding: 1rem 1.25rem; }
+.cert-download-card__msg {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+.cert-download-card__msg--ok    { color: #065F46; }
+.cert-download-card__msg--warn  { color: #7C2D12; }
+.cert-download-card__msg--muted { color: #4B5563; }
+
+/* Row actions container on the client certificates list. */
+.table-actions {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+    .table-actions { justify-content: stretch; }
+    .table-actions .btn { flex: 1 1 auto; }
+}
+
+/* ==========================================================================
+   Referrals — "For follow-up" status pill + inline follow-up form
+   ========================================================================== */
+.status-pill--for_followup {
+    color: #92400E;
+    background: #FEF3C7;
+    border-color: #FCD34D;
+}
+
+.referral-followup__grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 220px) 1fr;
+    gap: 1rem;
+    padding: 1rem 1.25rem 0;
+}
+.referral-followup__grid .form-group { margin-bottom: 0; }
+.referral-followup__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: .75rem 1.25rem 1rem;
+}
+
+@media (max-width: 720px) {
+    .referral-followup__grid { grid-template-columns: 1fr; }
+}
+
+/* Extra filter bar: give referrals filter selects room for the wider set of
+   controls (status + patient + referred-to + two date pickers). */
+.filter-bar--referrals {
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.filter-bar--referrals .filter-bar__select { min-width: 150px; }
+
+/* ==========================================================================
+   SERVICE REQUESTS MODULE
+   ========================================================================== */
+
+/* --- Status pills (extra statuses unique to service requests) --- */
+.status-pill--under_review {
+    color: #0F4C81;
+    background: rgba(15, 76, 129, 0.10);
+    border-color: rgba(15, 76, 129, 0.25);
+}
+.status-pill--approved {
+    color: #065F46;
+    background: #D1FAE5;
+    border-color: #6EE7B7;
+}
+.status-pill--rejected {
+    color: #7C2D12;
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+}
+.status-pill--in_progress {
+    color: #5B21B6;
+    background: #EDE9FE;
+    border-color: #C4B5FD;
+}
+.status-pill--released {
+    color: #0F766E;
+    background: #CCFBF1;
+    border-color: #5EEAD4;
+}
+
+/* --- Request type pills (colorful but subdued) --- */
+.req-type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.req-type-pill--health_clearance    { color: #065F46; background: #D1FAE5; border-color: #6EE7B7; }
+.req-type-pill--medical_certificate { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
+.req-type-pill--consultation        { color: #0F4C81; background: rgba(15,76,129,.10); border-color: rgba(15,76,129,.25); }
+.req-type-pill--clinic_inquiry      { color: #5B21B6; background: #EDE9FE; border-color: #C4B5FD; }
+
+/* --- Service cards on the client "My Requests" page --- */
+.service-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.service-card {
+    display: flex;
+    gap: 1rem;
+    padding: 1.1rem 1.15rem;
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow, 0 4px 10px rgba(17, 24, 39, 0.06));
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.service-card:hover,
+.service-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(17, 24, 39, 0.10);
+    border-color: var(--primary, #F97316);
+    outline: none;
+}
+.service-card__icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+.service-card__icon svg { width: 22px; height: 22px; }
+.service-card__body h3 {
+    margin: 0 0 .25rem;
+    font-size: 1rem;
+    color: var(--text-primary, #111827);
+}
+.service-card__body p {
+    margin: 0;
+    color: var(--text-secondary, #6B7280);
+    font-size: .85rem;
+    line-height: 1.45;
+}
+.service-card--primary .service-card__icon { background: var(--primary, #F97316); }
+.service-card--accent  .service-card__icon { background: var(--accent,  #0F4C81); }
+.service-card--success .service-card__icon { background: #16A34A; }
+.service-card--info    .service-card__icon { background: #6366F1; }
+
+/* --- "Pick a request type" radio choices on the client create form --- */
+.service-type-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+}
+.service-type-choice {
+    display: block;
+    padding: .85rem 1rem;
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: var(--radius, 10px);
+    cursor: pointer;
+    background: #fff;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.service-type-choice:hover { border-color: var(--primary, #F97316); }
+.service-type-choice input { margin-right: .5rem; }
+.service-type-choice:has(input:checked) {
+    border-color: var(--primary, #F97316);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+    background: #FFF7ED;
+}
+.service-type-choice__body {
+    display: inline-flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+.service-type-choice small {
+    color: var(--text-secondary, #6B7280);
+    font-size: .8rem;
+    line-height: 1.4;
+}
+
+/* Client request create form: keep stable spacing and avoid clipped date fields. */
+.client-request-create .form-grid {
+    padding: 1rem 1.25rem 1.25rem;
+}
+.client-request-create .form-group[hidden] {
+    display: none !important;
+}
+
+/* --- Admin/staff processing action groups on the show page --- */
+.sr-actions__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: .75rem 1.25rem 1.25rem;
+}
+.sr-actions__group + .sr-actions__group {
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border, #E5E7EB);
+}
+.sr-actions__title {
+    margin: 0 0 .35rem;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-secondary, #6B7280);
+}
+.sr-actions__hint {
+    margin: 0 0 .5rem;
+    color: var(--text-secondary, #6B7280);
+    font-size: .85rem;
+}
+.sr-actions__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* --- Filters bar for the service requests inbox --- */
+.filter-bar--requests {
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.filter-bar--requests .filter-bar__select { min-width: 150px; }
+
+/* Requests table — wrap long subject/purpose text gracefully. */
+.requests-table .col-wrap {
+    max-width: 320px;
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* Responsive tightening */
+@media (max-width: 720px) {
+    .service-cards { grid-template-columns: 1fr; }
+    .service-type-choices { grid-template-columns: 1fr; }
+    .sr-actions__row { flex-direction: column; align-items: stretch; }
+    .sr-actions__row .btn { width: 100%; }
+}
+
+
+
+/* ================================================================ */
+/* INVENTORY MODULE                                                   */
+/* ================================================================ */
+
+/* ---- Summary cards ---- */
+.inv-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.inv-summary--item { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.inv-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    min-height: 104px;
+}
+.inv-card__label {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6b7280;
+    font-weight: 600;
+}
+.inv-card__value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+    gap: .35rem;
+    flex-wrap: wrap;
+}
+.inv-card__unit { font-size: .9rem; font-weight: 500; color: #6b7280; }
+.inv-card__sub  { font-size: .8rem; color: #6b7280; }
+.inv-card__link {
+    position: absolute;
+    top: .9rem;
+    right: 1.1rem;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+}
+.inv-card__link:hover { text-decoration: underline; }
+
+.inv-card--total   { border-left: 4px solid var(--accent); }
+.inv-card--stock   { border-left: 4px solid var(--primary); }
+.inv-card--low     { border-left: 4px solid var(--warning); }
+.inv-card--near    { border-left: 4px solid var(--warning); }
+.inv-card--expired { border-left: 4px solid var(--danger); }
+.inv-card--alert   { background: #fffaf3; }
+
+/* ---- Panels / grids ---- */
+.inv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.inv-panel--wide { grid-column: 1 / -1; }
+.inv-panel { padding: 1rem 1.2rem; }
+.inv-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .75rem;
+}
+.inv-panel__head h2 {
+    font-size: 1.05rem;
+    margin: 0;
+    color: #111827;
+}
+.inv-panel__link {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+}
+.inv-panel__link:hover { text-decoration: underline; }
+.inv-panel__empty { margin: .5rem 0 0; font-size: .9rem; }
+
+/* ---- Row lists inside panels ---- */
+.inv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.inv-list__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px dashed #e5e7eb;
+}
+.inv-list__row:last-child { border-bottom: 0; }
+.inv-list__body { min-width: 0; }
+.inv-list__title {
+    display: block;
+    font-weight: 600;
+    color: #111827;
+    text-decoration: none;
+}
+.inv-list__title:hover { color: var(--accent); text-decoration: underline; }
+.inv-list__meta {
+    display: block;
+    font-size: .8rem;
+    color: #6b7280;
+    margin-top: .15rem;
+}
+
+/* ---- Tabs for alerts ---- */
+.inv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: .3rem;
+}
+.inv-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .9rem;
+    border-radius: 8px 8px 0 0;
+    font-size: .88rem;
+    font-weight: 600;
+    color: #4b5563;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-bottom: 0;
+}
+.inv-tabs__tab:hover { background: #f3f4f6; color: #111827; text-decoration: none; }
+.inv-tabs__tab--active {
+    background: #fff;
+    color: var(--primary);
+    border-color: #e5e7eb;
+    box-shadow: 0 1px 0 #fff;
+}
+.inv-tabs__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    background: #e5e7eb;
+    color: #111827;
+}
+.inv-tabs__tab--active .inv-tabs__count { background: var(--primary); color: #fff; }
+
+/* ---- Stock pills ---- */
+.stock-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+}
+.stock-pill--ok  { background: var(--success-soft); color: var(--success); }
+.stock-pill--low { background: var(--warning-soft); color: var(--warning); }
+.stock-pill--out { background: var(--danger-soft);  color: var(--danger); }
+
+/* ---- Alert badges (low / near / expired / out) ---- */
+.alert-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.alert-badge--low     { background: var(--warning-soft); color: var(--warning); }
+.alert-badge--out     { background: var(--danger-soft);  color: var(--danger); }
+.alert-badge--near    { background: var(--warning-soft); color: var(--warning); }
+.alert-badge--expired { background: var(--danger-soft);  color: var(--danger); }
+
+/* ---- Transaction pills ---- */
+.txn-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-transform: uppercase;
+}
+.txn-pill--in      { background: var(--success-soft); color: var(--success); }
+.txn-pill--out     { background: var(--primary-soft); color: var(--primary); }
+.txn-pill--adjust  { background: var(--accent-soft);  color: var(--accent); }
+.txn-pill--expired { background: var(--danger-soft);  color: var(--danger); }
+.txn-pill--return  { background: #f3f4f6;             color: #374151; }
+
+/* ---- Status pills for inventory items ---- */
+.status-pill--active       { background: var(--success-soft); color: var(--success); }
+.status-pill--inactive     { background: #f3f4f6;             color: #6b7280; }
+.status-pill--discontinued { background: var(--danger-soft);  color: var(--danger); }
+
+/* ---- Filter bar tuning ---- */
+.filter-bar--inventory .filter-bar__select { min-width: 140px; }
+
+/* ---- Row highlighting in tables ---- */
+.uno-table tbody tr.row--expired { background: rgba(220, 38, 38, 0.05); }
+.uno-table tbody tr.row--near    { background: rgba(217, 119, 6, 0.05); }
+.uno-table tbody tr.row--empty   { color: #9ca3af; }
+
+/* ---- Stock action card (dispense + adjust side-by-side) ---- */
+.inv-actions-card { padding: 1rem 1.2rem; }
+.inv-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+.inv-action {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1rem;
+    background: #fafafa;
+}
+.inv-action__title {
+    margin: 0 0 .25rem;
+    font-size: 1rem;
+    color: #111827;
+}
+.inv-action__hint {
+    margin: 0 0 .75rem;
+    font-size: .82rem;
+    color: #6b7280;
+}
+
+/* ---- Forms ---- */
+.inv-form .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.inv-form .form-group { margin-bottom: 1rem; }
+.form-help {
+    display: block;
+    font-size: .78rem;
+    color: #6b7280;
+    margin-top: .25rem;
+}
+.form-group--checkbox .checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #111827;
+}
+.form-group--checkbox .checkbox input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--primary);
+}
+
+.inv-readonly {
+    margin: 0;
+    padding: .75rem 1rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #374151;
+}
+
+.inv-receive-wrap { max-width: 780px; }
+
+/* ---- Minor utility overrides used in inventory pages ---- */
+.text-sm    { font-size: .8rem; }
+.link-strong { font-weight: 600; color: #111827; text-decoration: none; }
+.link-strong:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---- Responsive tightening ---- */
+@media (max-width: 960px) {
+    .inv-grid          { grid-template-columns: 1fr; }
+    .inv-action-grid   { grid-template-columns: 1fr; }
+    .inv-summary       { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .inv-summary        { grid-template-columns: 1fr; }
+    .inv-form .form-row { grid-template-columns: 1fr; }
+    .inv-card__link     { position: static; margin-top: .4rem; }
+    .inv-tabs           { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+    .inv-tabs__tab      { flex: 0 0 auto; }
+    .filter-bar--inventory .filter-bar__select { min-width: 100%; }
+}
+
+/* ==================================================================
+ *  User Management Module
+ * ==================================================================
+ *  Styles the admin-only /admin/users pages. Relies on existing tokens
+ *  (primary orange, accent blue) and shared utility classes defined
+ *  higher up in this file (.card, .btn, .form-control, .uno-table,
+ *  .filter-bar, .role-badge, .status-pill, .inv-form, .inv-grid,
+ *  .inv-panel, .form-section, .page-header). Only the gaps are
+ *  declared here.
+ */
+
+/* Inline flash banners for user mgmt (also safe to reuse elsewhere). */
+.flash {
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    font-size: .92rem;
+    border: 1px solid transparent;
+}
+.flash--success {
+    background: var(--success-soft, #DCFCE7);
+    color:      var(--success,      #15803D);
+    border-color: rgba(21, 128, 61, .25);
+}
+.flash--error {
+    background: var(--danger-soft,  #FEE2E2);
+    color:      var(--danger,       #B91C1C);
+    border-color: rgba(185, 28, 28, .25);
+}
+.flash__list {
+    margin: .35rem 0 0 1.1rem;
+    padding: 0;
+}
+
+/* Missing role-badge variants referenced by users views. */
+.role-badge--none {
+    background: #F3F4F6;
+    color:      #6B7280;
+}
+.role-badge--you {
+    margin-left: .4rem;
+    background:  var(--primary-soft, #FFEDD5);
+    color:       var(--primary,      #F97316);
+    font-size:   .7rem;
+}
+
+/* Status pill variants specifically used by users. `--active` already
+   exists above. Add the other two the module actually writes. */
+.status-pill--suspended {
+    background: #FEF3C7;
+    color:      #92400E;
+}
+.status-pill--archived {
+    background: #F3F4F6;
+    color:      #6B7280;
+}
+
+/* Two-column definition list on the user details page. */
+.details-list {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .6rem;
+}
+.details-list__row {
+    display: grid;
+    grid-template-columns: minmax(140px, 190px) 1fr;
+    gap: 1rem;
+    padding: .45rem 0;
+    border-bottom: 1px dashed #E5E7EB;
+}
+.details-list__row:last-child { border-bottom: 0; }
+.details-list__row dt {
+    font-weight: 600;
+    color: #6B7280;
+    font-size: .85rem;
+    margin: 0;
+}
+.details-list__row dd {
+    margin: 0;
+    color: #111827;
+    word-break: break-word;
+}
+.details-list__note {
+    margin-top: .2rem;
+    color: #6B7280;
+    font-size: .8rem;
+}
+
+/* Card wrapper for create/edit forms — matches other form-oriented
+   pages but gives user mgmt explicit padding. */
+.form-card {
+    padding: 1.5rem 1.5rem 1.25rem;
+}
+.form-card .form-section + .form-section {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #E5E7EB;
+}
+.form-card .form-section__title {
+    margin: 0 0 .75rem;
+    font-size: 1rem;
+    color: var(--accent, #0F4C81);
+    letter-spacing: .01em;
+}
+
+/* Reuse inventory's filter bar min-widths for the users list. */
+.filter-bar--users .filter-bar__select { min-width: 150px; }
+
+/* Responsive adjustments. */
+@media (max-width: 960px) {
+    .details-list__row { grid-template-columns: 1fr; gap: .15rem; }
+    .details-list__row dt { color: var(--accent, #0F4C81); }
+}
+@media (max-width: 600px) {
+    .filter-bar--users .filter-bar__select { min-width: 100%; }
+    .form-card { padding: 1.1rem; }
+}
+
 

@@ -1,11 +1,7 @@
 @extends('layouts.uno')
-@section('title', 'Certificate Details')
+@section('title', 'Health Certificate')
+@section('eyebrow', 'Administrator')
+
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h2>Certificate #{{ $id }}</h2>
-            <a class="btn btn-outline" href="{{ route('admin.certificates.index') }}">Back</a>
-        </div>
-        <p>Certificate detail view - wire this to the Certificate model when the module is implemented.</p>
-    </div>
+    @include('certificates._page_show', ['area' => 'admin'])
 @endsection

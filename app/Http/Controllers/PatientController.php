@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PatientRequest;
 use App\Models\Patient;
+use App\Models\PatientConsent;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -96,7 +98,29 @@ class PatientController extends Controller
         $data['created_by'] = $request->user()->id;
         $data['updated_by'] = $request->user()->id;
 
-        $patient = Patient::create($data);
+        // Pull consent fields off the payload — they belong to patient_consents,
+        // not to the patients table itself.
+        $consentAck  = (bool) ($data['consent_ack'] ?? false);
+        $signedName  = $data['consent_signed_name'] ?? null;
+        unset($data['consent_ack'], $data['consent_signed_name']);
+
+        $patient = DB::transaction(function () use ($data, $consentAck, $signedName, $request) {
+            $patient = Patient::create($data);
+
+            if ($consentAck && $signedName) {
+                PatientConsent::create([
+                    'patient_id'   => $patient->id,
+                    'consent_type' => PatientConsent::TYPE_STUDENT_HEALTH_RECORD,
+                    'consent_text' => $this->studentHealthRecordConsentText(),
+                    'signed_name'  => $signedName,
+                    'signed_at'    => now(),
+                    'status'       => PatientConsent::STATUS_ACKNOWLEDGED,
+                    'recorded_by'  => $request->user()->id,
+                ]);
+            }
+
+            return $patient;
+        });
 
         return redirect()
             ->route($this->routeName($request, 'show'), $patient)
@@ -105,8 +129,59 @@ class PatientController extends Controller
 
     public function show(Request $request, Patient $patient): View
     {
+        $patient->loadMissing([
+            'user.role', 'creator', 'updater',
+            'parents', 'guardians',
+            'medicalHistories.condition',
+            'patientAllergies', 'medications', 'hospitalizations',
+            'consents' => fn ($q) => $q->latest('signed_at'),
+        ]);
+
+        // Latest 10 visits — keeps the page snappy and matches the clinic's
+        // "recent consultation history" workflow from the IT Client Form.
+        $recentVisits = $patient->visits()
+            ->with('attendant:id,name')
+            ->orderByDesc('visit_date')
+            ->orderByDesc('visit_time')
+            ->limit(10)
+            ->get();
+
+        $recentReferrals = $patient->referrals()
+            ->with('creator:id,name')
+            ->orderByDesc('referral_date')
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
+        $recentMonitorings = $patient->healthMonitorings()
+            ->with('recorder:id,name')
+            ->orderByDesc('monitoring_date')
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
+        // Recent Health Certificates (both IT Health Clearance and Medical
+        // Certificate requests) so the patient profile has the certificate
+        // history the clinic expects on file.
+        $recentCertificates = $patient->healthCertificates()
+            ->with(['approver:id,name', 'visit:id,visit_date'])
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        // Master list for the "add medical history" mini-form.
+        $medicalConditions = \App\Models\MedicalCondition::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
         return $this->view($request, 'show', [
-            'patient' => $patient->loadMissing(['user.role', 'creator', 'updater']),
+            'patient'            => $patient,
+            'recentVisits'       => $recentVisits,
+            'recentReferrals'    => $recentReferrals,
+            'recentMonitorings'  => $recentMonitorings,
+            'recentCertificates' => $recentCertificates,
+            'medicalConditions'  => $medicalConditions,
         ]);
     }
 
@@ -127,6 +202,9 @@ class PatientController extends Controller
             // user account - keep whatever was there.
             unset($data['user_id']);
         }
+
+        // Consent is captured on create; edit form does not collect it.
+        unset($data['consent_ack'], $data['consent_signed_name']);
 
         $data['updated_by'] = $request->user()->id;
 
@@ -174,5 +252,20 @@ class PatientController extends Controller
             ->whereNotIn('id', $taken)
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
+    }
+
+    /**
+     * The canonical consent statement used when a patient acknowledges
+     * the Student Health Record declaration on creation. Stored on the
+     * patient_consents row so the exact wording is preserved in the
+     * audit trail even if this copy is updated later.
+     */
+    protected function studentHealthRecordConsentText(): string
+    {
+        return 'I certify that the information I have provided in this Student Health Record '
+             . 'is true and correct to the best of my knowledge. I give my consent to PSU Quezon '
+             . 'Campus Medical Clinic to collect, store, and process my personal and health '
+             . 'information for the purpose of medical evaluation, treatment, and record keeping, '
+             . 'in accordance with the Data Privacy Act of 2012.';
     }
 }

@@ -1,7 +1,6 @@
 <p class="text-secondary">Deleting your account is permanent. Please enter your password to confirm.</p>
 
-<form method="post" action="{{ route('profile.destroy') }}"
-      onsubmit="return confirm('Are you absolutely sure? This cannot be undone.');">
+<form method="post" action="{{ route('profile.destroy') }}">
     @csrf
     @method('delete')
 
@@ -11,5 +10,14 @@
         @error('password', 'userDeletion') <div class="form-error">{{ $message }}</div> @enderror
     </div>
 
-    {{-- <button class="btn btn-danger" type="submit">Delete account</button> --}}
+    <button type="submit"
+            class="btn btn-danger"
+            data-confirm="This will permanently delete your UNOclinic account and all of its data. This action cannot be undone."
+            data-confirm-title="Delete your account?"
+            data-confirm-ok="Yes, delete my account"
+            data-confirm-cancel="Keep my account"
+            data-confirm-tone="danger"
+            data-confirm-icon="trash">
+        Delete account
+    </button>
 </form>
