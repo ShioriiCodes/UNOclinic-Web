@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Allow: /register
+
+Disallow: /admin/
+Disallow: /staff/
+Disallow: /client/
+Disallow: /profile
+Disallow: /login
+Disallow: /logout
+Disallow: /password
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /confirm-password
+Disallow: /verify-email
+Disallow: /email/verification-notification
+Disallow: /dashboard
+
+Sitemap: /sitemap.xml
